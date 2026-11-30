@@ -1,3 +1,8 @@
+## [1.3.2] - 2026-11-30
+
+### Bug Fixes
+
+- Proper power limits validation
 ## [1.3.1] - 2026-11-25
 
 ### Bug Fixes
