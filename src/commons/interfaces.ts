@@ -151,8 +151,8 @@ export interface IModbusTableEntry {
 // RFID Config
 export interface IReaderConfig {
   region: string;
-  read_pwr: number;  // cdBm 0 to 3300
-  write_pwr: number; // cdBm 0 to 3300
+  read_pwr: number;  // cdBm 100 to 3000 (1.0 to 30.0 dBm)
+  write_pwr: number; // cdBm 100 to 3000 (1.0 to 30.0 dBm)
   ants: string;      // active antennas, comma-separated e.g. "0,1,2,3"
   q: string;         // Q-value algorithm: "AUTO", "Q0"–"Q15"
   session: string;   // inventory session: "S0"–"S3"

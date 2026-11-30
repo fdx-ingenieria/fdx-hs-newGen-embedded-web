@@ -4,7 +4,7 @@
   import { AlertIcon, CloseIcon, LoadingIcon, RefreshIcon, SearchIcon, SendIcon } from '@/components/icons';
   import { useGlobalStore } from '@/stores/global'
   import { storeToRefs } from 'pinia';
-  import { Ref, onMounted, onUnmounted, ref, watch } from 'vue'
+  import { Ref, computed, onMounted, onUnmounted, ref, watch } from 'vue'
   import { onBeforeRouteLeave } from 'vue-router';
 
   const globalStore = useGlobalStore()
@@ -27,8 +27,24 @@
     }
   }, { deep: true })
 
+  // The API speaks cdBm (2500 = 25.0 dBm); the form edits dBm with one decimal.
+  const PWR_MIN_CDBM = 100
+  const PWR_MAX_CDBM = 3000
+
   const validReadWritePowerValue = (value: number): boolean =>
-    isValidInteger(value) && value >= 0 && value <= 3300
+    isValidInteger(value) && value >= PWR_MIN_CDBM && value <= PWR_MAX_CDBM
+
+  const cdbmField = (key: 'read_pwr' | 'write_pwr') => computed({
+    get: () => editable.value[key] / 100,
+    set: (dbm: number) => { editable.value[key] = Math.round(Number(dbm) * 100) },
+  })
+  const readPwrDbm = cdbmField('read_pwr')
+  const writePwrDbm = cdbmField('write_pwr')
+
+  const cdbmToMw = (cdbm: number): string => {
+    const mw = Math.pow(10, cdbm / 1000)
+    return mw >= 10 ? mw.toFixed(0) : mw.toFixed(1)
+  }
 
   const isComplete = (): boolean => {
     const { region, read_pwr, write_pwr, password } = editable.value
@@ -200,21 +216,21 @@
                 </select>
               </div>
               <div>
-                <label class="field-label">Read power (cdBm)</label>
+                <label class="field-label">Read power (dBm)</label>
                 <input class="input"
-                  type="number" step="1" min="0" max="3300"
-                  v-model.number="editable.read_pwr"
-                  placeholder="Read power in cdBm">
-                <p class="mt-2 text-sm text-ink-faint">0 – 3300 cdBm.</p>
+                  type="number" step="0.1" min="1" max="30"
+                  v-model.number="readPwrDbm"
+                  placeholder="Read power in dBm">
+                <p class="mt-2 text-sm text-ink-faint">1.0 to 30.0 dBm<span v-show="validReadWritePowerValue(editable.read_pwr)"> (about {{ cdbmToMw(editable.read_pwr) }} mW)</span>.</p>
                 <p v-show="!validReadWritePowerValue(editable.read_pwr)" class="mt-2 text-sm text-crit">Value out of range.</p>
               </div>
               <div>
-                <label class="field-label">Write power (cdBm)</label>
+                <label class="field-label">Write power (dBm)</label>
                 <input class="input"
-                  type="number" step="1" min="0" max="3300"
-                  v-model.number="editable.write_pwr"
-                  placeholder="Write power in cdBm">
-                <p class="mt-2 text-sm text-ink-faint">0 – 3300 cdBm.</p>
+                  type="number" step="0.1" min="1" max="30"
+                  v-model.number="writePwrDbm"
+                  placeholder="Write power in dBm">
+                <p class="mt-2 text-sm text-ink-faint">1.0 to 30.0 dBm<span v-show="validReadWritePowerValue(editable.write_pwr)"> (about {{ cdbmToMw(editable.write_pwr) }} mW)</span>.</p>
                 <p v-show="!validReadWritePowerValue(editable.write_pwr)" class="mt-2 text-sm text-crit">Value out of range.</p>
               </div>
               <div>
