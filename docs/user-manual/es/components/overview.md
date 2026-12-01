@@ -86,7 +86,8 @@ pestaña. Su navegador recuerda la última que utilizó.
 
 - Las filas de los sensores en alarma se resaltan en rojo.
 - Escriba en **Search** para filtrar por cualquier texto visible (nombre, ID, etiquetas).
-- **Next reading in N s** muestra el tiempo restante hasta la próxima medición.
+- **Next reading in N s** muestra el tiempo restante hasta la próxima medición; su barra se llena
+  a medida que transcurre el período de medición.
 
 **Vista de mapa**
 
@@ -106,7 +107,9 @@ medición; su barra se llena a medida que transcurre el período de medición.
 
 ![Pestaña Sensors en vista de mapa, un bloque de equipo](../../images/overview-map.png)
 
-En los teléfonos, la vista de lista muestra una tarjeta por sensor en lugar de una tabla.
+En los teléfonos, la vista de lista muestra una tarjeta por sensor en lugar de una tabla, con el
+mismo estilo que las celdas del mapa: nombre, etiquetas, temperatura y calidad, con las lecturas,
+la antigüedad y el ID en la franja inferior.
 
 ![La pestaña Sensors en un teléfono](../../images/phone-sensors.png)
 

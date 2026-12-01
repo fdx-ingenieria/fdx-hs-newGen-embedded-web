@@ -1,12 +1,12 @@
 <script setup lang="ts">
   import { PropType, computed, ref } from 'vue';
   import { LabelType, ISensor, highlightMatch } from '@/commons';
-  import { BellRingIcon, EditIcon, RefreshIcon, LoadingIcon, ClockIcon, FlagIcon, ThermometerIcon, BellCurveIcon, SearchIcon } from '@/components/icons';
+  import { BellRingIcon, EditIcon, RefreshIcon, LoadingIcon, ClockIcon, FlagIcon, SearchIcon } from '@/components/icons';
   import { useGlobalStore } from '@/stores/global'
   import SensorSignal from './SensorSignal.vue';
   import SensorAge from './SensorAge.vue';
+  import NextReading from './NextReading.vue';
   import { useIsMobile } from '@/composables/mediaMode';
-  import { useNow } from '@/composables/clock';
 
   const props = defineProps({
     availableSensors: {
@@ -63,12 +63,6 @@
   // Always one decimal, so 23 shows as 23.0 and the column keeps its width.
   const fmtTemp = (t: number | undefined) => (typeof t === 'number' && !Number.isNaN(t) ? t.toFixed(1) : '–')
   const isMobile = useIsMobile()
-  const now = useNow()
-  // Seconds until the next measurement, counted locally between SSE frames; null until the backend reports it.
-  const nextMeasureS = computed(() => {
-    const at = globalStore.getMeasureNextAt
-    return at ? Math.max(0, Math.ceil(at) - now.value) : null
-  })
   const searchText = ref('')
 
   const localAvailableSensors = computed(() => {
@@ -114,10 +108,7 @@
           </div>
         </div>
       </div>
-      <span v-if="showdata && nextMeasureS !== null" class="flex shrink-0 items-center font-mono text-xs text-ink-faint"
-        title="Time left until the next measurement">
-        <ClockIcon class="mr-1 h-3.5 w-3.5" />Next reading in {{ nextMeasureS }} s
-      </span>
+      <NextReading v-if="showdata" class="shrink-0" />
     </div>
     <!-- Mobile mode: one card per sensor, name and reading first; a grid when the screen has room. -->
     <ul v-if="isMobile" class="grid gap-2 border-t border-line p-3"
@@ -128,40 +119,49 @@
         <component :is="readonly ? 'div' : 'button'"
           :type="readonly ? undefined : 'button'"
           @click="!readonly && emit('edit', item.id)"
-          class="flex w-full flex-col gap-1.5 px-3 py-2.5 text-left">
-          <span class="flex w-full items-center gap-2">
-            <span class="min-w-0 truncate text-base font-semibold text-ink" v-html="searcHighlight(item.EPC)"></span>
-            <span class="shrink-0 font-mono text-xs text-ink-faint" v-html="searcHighlight(displayId(item.id))"></span>
-            <span v-if="showslot" class="shrink-0 rounded border border-line px-1.5 font-mono text-[11px] text-ink-soft"
-              :title="`Modbus slot ${item.slot}`">slot {{ item.slot }}</span>
-            <span v-if="item?.alarmed" class="alarm-flag ml-auto"><BellRingIcon class="h-4 w-4" /> Alarm</span>
-            <EditIcon v-if="!readonly" class="w-4 shrink-0 text-ink-faint" :class="{'ml-auto': !item?.alarmed}" />
-          </span>
-          <span v-if="showlabels" class="block truncate text-sm text-ink-soft">
-            <span v-html="searcHighlight(globalStore.getLabelName(LabelType.EQUIPMENT, item.config.equipment))"></span>
-            /
-            <span v-html="searcHighlight(globalStore.getLabelName(LabelType.LOCATION, item.config.location))"></span>
-            /
-            <span v-html="searcHighlight(globalStore.getLabelName(LabelType.POSITION, item.config.position))"></span>
-          </span>
-          <span v-if="showdata" class="flex w-full flex-wrap items-baseline gap-x-3 gap-y-1">
-            <template v-if="item.data">
-              <span class="block shrink-0 font-mono leading-none text-ink" title="Average temperature">
-                <span class="text-2xl font-bold">{{ fmtTemp(item.data.avg_temp) }}</span>
-                <span class="text-sm text-ink-faint"> °C ±{{ item.data.std_dev }}</span>
-              </span>
-              <SensorSignal :sensor-data="item.data" class="shrink-0" />
-              <span class="ml-auto flex shrink-0 items-center gap-3 font-mono text-xs">
-                <span class="flex items-center text-ink-soft" :title="`${item.data.n_readings} readings in the last window`">
-                  <FlagIcon class="mr-1 h-3.5 w-3.5 text-ink-faint" />{{ item.data.n_readings }}
+          class="flex w-full flex-col text-left">
+          <span class="flex w-full flex-col gap-1.5 px-3 pb-2.5 pt-2.5">
+            <span class="flex w-full items-center gap-2">
+              <span class="min-w-0 truncate text-base font-semibold text-ink" v-html="searcHighlight(item.EPC)"></span>
+              <span v-if="item?.alarmed" class="alarm-flag ml-auto"><BellRingIcon class="h-4 w-4" /> Alarm</span>
+              <EditIcon v-if="!readonly" class="w-4 shrink-0 text-ink-faint" :class="{'ml-auto': !item?.alarmed}" />
+            </span>
+            <span v-if="showlabels" class="block truncate text-sm text-ink-soft">
+              <span class="font-semibold" v-html="searcHighlight(globalStore.getLabelName(LabelType.EQUIPMENT, item.config.equipment))"></span>
+              <span class="text-ink-faint"> · </span>
+              <span v-html="searcHighlight(globalStore.getLabelName(LabelType.LOCATION, item.config.location))"></span>
+              <span class="text-ink-faint"> · </span>
+              <span v-html="searcHighlight(globalStore.getLabelName(LabelType.POSITION, item.config.position))"></span>
+            </span>
+            <template v-if="showdata">
+              <template v-if="item.data">
+                <span class="flex w-full items-baseline gap-1 font-mono leading-none" title="Average temperature">
+                  <span class="text-2xl font-bold tracking-tight" :class="item.alarmed ? 'text-crit' : 'text-ink'">{{ fmtTemp(item.data.avg_temp) }}</span>
+                  <span class="text-sm text-ink-faint">°C</span>
+                  <span class="ml-auto text-xs text-ink-faint" title="Standard deviation">±{{ item.data.std_dev }}</span>
                 </span>
-                <span class="flex items-center text-ink-faint" title="Last update">
-                  <ClockIcon class="mr-1 h-3 w-3" />
-                  <SensorAge :timestamp="item.data.timestamp" suffix=" s ago" />
-                </span>
-              </span>
+                <SensorSignal :sensor-data="item.data" class="flex-wrap" />
+              </template>
+              <LoadingIcon v-else class="w-4 animate-spin fill-transparent text-ok" />
             </template>
-            <LoadingIcon v-else class="w-4 animate-spin fill-transparent text-ok" />
+          </span>
+          <!-- Metadata strip, same as the map cells. -->
+          <span v-if="showdata && item.data"
+            class="flex w-full flex-wrap items-center gap-x-3 gap-y-0.5 border-t border-line-soft bg-panel/60 px-3 py-1 font-mono text-[11px] text-ink-faint">
+            <span class="flex items-center text-ink-soft" :title="`${item.data.n_readings} readings in the last window`">
+              <FlagIcon class="mr-1 h-3 w-3 text-ink-faint" />{{ item.data.n_readings }}
+            </span>
+            <span class="flex items-center" title="Last update">
+              <ClockIcon class="mr-1 h-3 w-3" /><SensorAge :timestamp="item.data.timestamp" suffix=" s" />
+            </span>
+            <span class="truncate" :title="`ID ${item.id}`" v-html="searcHighlight(displayId(item.id))"></span>
+            <span v-if="showslot" class="ml-auto rounded border border-line px-1 text-ink-soft"
+              :title="`Modbus slot ${item.slot}`">slot {{ item.slot }}</span>
+          </span>
+          <span v-else-if="!showdata" class="flex w-full items-center gap-2 border-t border-line-soft bg-panel/60 px-3 py-1 font-mono text-[11px] text-ink-faint">
+            <span class="truncate" :title="`ID ${item.id}`" v-html="searcHighlight(displayId(item.id))"></span>
+            <span v-if="showslot" class="ml-auto rounded border border-line px-1 text-ink-soft"
+              :title="`Modbus slot ${item.slot}`">slot {{ item.slot }}</span>
           </span>
         </component>
       </li>
@@ -196,18 +196,21 @@
           </template>
           <template v-if="showdata">
             <template v-if="item.data">
-              <td class="px-4 py-3">
-                <small title="Average temperature" class="flex items-center font-mono text-xs text-ink"><ThermometerIcon class="h-4 mr-1 text-ink-faint" />{{ fmtTemp(item.data?.avg_temp) }}</small>
-                <small title='Standard deviation' class="flex items-center font-mono text-ink-faint"><BellCurveIcon class="w-3 h-3 mx-1" />{{ item.data?.std_dev }}</small>
+              <td class="px-4 py-3 font-mono">
+                <span class="flex items-baseline gap-1 leading-none" title="Average temperature">
+                  <span class="text-lg font-bold tracking-tight" :class="item.alarmed ? 'text-crit' : 'text-ink'">{{ fmtTemp(item.data.avg_temp) }}</span>
+                  <span class="text-xs text-ink-faint">°C</span>
+                </span>
+                <span class="mt-0.5 block text-xs text-ink-faint" title="Standard deviation">±{{ item.data.std_dev }}</span>
               </td>
               <td class="px-4 py-3">
                 <SensorSignal v-if="item.data" :sensor-data="item.data" stacked />
               </td>
               <td v-if="showdata" scope="col" class="px-4 py-3">
-                <small title="Number of readings" class="flex items-center font-mono text-xs text-ink-soft"><FlagIcon class="w-4 h-4 mr-1 text-ink-faint" />{{ item.data?.n_readings }}</small>
-                <small title='Last update' class="flex items-center font-mono text-ink-faint"><ClockIcon class="w-3 h-3 mr-1" />
-                  <SensorAge :timestamp="item.data?.timestamp" />
-                </small>
+                <span :title="`${item.data.n_readings} readings in the last window`" class="flex items-center font-mono text-xs text-ink-soft"><FlagIcon class="mr-1 h-3 w-3 text-ink-faint" />{{ item.data.n_readings }}</span>
+                <span title="Last update" class="mt-0.5 flex items-center font-mono text-xs text-ink-faint"><ClockIcon class="mr-1 h-3 w-3" />
+                  <SensorAge :timestamp="item.data.timestamp" suffix=" s" />
+                </span>
               </td>
             </template>
             <td v-else class="px-4 py-3" colspan="3">

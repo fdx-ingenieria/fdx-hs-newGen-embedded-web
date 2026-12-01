@@ -84,7 +84,8 @@ remembers the last one you used.
 
 - Rows of sensors in alarm are highlighted in red.
 - Type in **Search** to filter by any visible text (name, ID, labels).
-- **Next reading in N s** shows the time left until the next measurement.
+- **Next reading in N s** shows the time left until the next measurement; its bar fills up as the
+  measurement period runs.
 
 **Map view**
 
@@ -104,7 +105,8 @@ fills up as the measurement period runs.
 
 ![Sensors tab in map view, one equipment block](../images/overview-map.png)
 
-On phones the list view shows one card per sensor instead of a table.
+On phones the list view shows one card per sensor instead of a table, styled like the map cells:
+name, labels, temperature and quality, with readings, age and ID in the strip at the bottom.
 
 ![The Sensors tab on a phone](../images/phone-sensors.png)
 
