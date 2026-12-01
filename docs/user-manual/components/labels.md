@@ -18,7 +18,8 @@ so renaming a slot renames it everywhere at once (Overview, Sensors, Alarms).
 
 ![Labels view with the three lists side by side](../images/labels-desktop.png)
 
-On a wide screen the three lists are shown side by side; on narrow screens each list is a tab.
+On a wide screen the three lists are shown side by side; on narrow screens each list is a tab,
+with its count of named slots (for example **4/6**) and a red dot when it has duplicate names.
 Above the lists, **A sensor reads like** previews how a sensor's place is shown, using the first
 name of each list.
 

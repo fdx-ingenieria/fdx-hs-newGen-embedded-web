@@ -11,12 +11,10 @@
 
   const globalStore = useGlobalStore()
 
-  let sizeWatcher: MediaQueryList | null = null
   const TYPES = Object.values(LabelType)
   const availableLabels: Ref<ILabelData> = ref({ equipment: [], location: [], position: [] })
   const activeTab = ref<LabelType>(LabelType.EQUIPMENT)
   const hasUnsavedChanges = ref(false)
-  const isLargeScreen = ref(false)
   const loadingData = ref(true)
   const savingData = ref(false)
   const { getAvailableLabels, getConfiguredSensors, getConfiguredAlarms } = storeToRefs(globalStore)
@@ -125,15 +123,25 @@
     hasUnsavedChanges.value = false
   }
 
+  // Phones and tablets show one list at a time as tabs; arrows, Home and End move between them.
+  const onTabKey = (e: KeyboardEvent, i: number) => {
+    const last = TYPES.length - 1
+    const next = e.key === 'ArrowRight' ? (i === last ? 0 : i + 1)
+      : e.key === 'ArrowLeft' ? (i === 0 ? last : i - 1)
+      : e.key === 'Home' ? 0
+      : e.key === 'End' ? last
+      : -1
+    if (next < 0) return
+    e.preventDefault()
+    activeTab.value = TYPES[next]
+    document.getElementById(`labels-tab-${TYPES[next]}`)?.focus()
+  }
+
   const getTabClass = (type: LabelType) => {
     if (type === activeTab.value) {
       return 'border-brand text-brand active'
     }
     return 'border-transparent text-ink-faint hover:text-ink hover:border-line'
-  }
-
-  const handleMqlChange = (e: MediaQueryListEvent) => {
-    isLargeScreen.value = e.matches
   }
 
   const preventUnsaved = (e: BeforeUnloadEvent) => {
@@ -150,9 +158,6 @@
   })
 
   onMounted(async () => {
-    sizeWatcher = window.matchMedia('(min-width: 1024px)')
-    isLargeScreen.value = sizeWatcher.matches
-    sizeWatcher.addEventListener('change', handleMqlChange)
     window.addEventListener("beforeunload", preventUnsaved)
     try {
       // Sensors before alarms (alarms resolve their sensors); both only feed the usage counts.
@@ -167,7 +172,6 @@
   })
 
   onUnmounted(() => {
-    sizeWatcher?.removeEventListener('change', handleMqlChange)
     window.removeEventListener("beforeunload", preventUnsaved);
   })
 </script>
@@ -209,25 +213,23 @@
         </div>
       </div>
 
-      <div v-if="!isLargeScreen" class="card overflow-hidden">
-        <div class="flex border-b border-line px-2 text-sm font-semibold" role="tablist">
-          <button v-for="labelType in TYPES" :key="labelType" type="button" role="tab"
-            :aria-selected="activeTab === labelType"
-            class="flex-1 border-b-2 px-3 py-3 capitalize"
-            :class="getTabClass(labelType)"
-            @click="activeTab = labelType">
-            {{ labelType }}
-            <span v-if="hasDuplicateLabel(availableLabels[labelType])" class="ml-1 text-crit" aria-label="has duplicates">!</span>
+      <!-- One DOM for both layouts: tabs below lg, three cards side by side from lg. -->
+      <div class="max-lg:card max-lg:overflow-hidden lg:grid lg:grid-cols-3 lg:gap-4">
+        <div class="flex border-b border-line px-2 text-sm font-semibold lg:hidden" role="tablist" aria-label="Label lists">
+          <button v-for="(type, i) in TYPES" :key="type" :id="`labels-tab-${type}`" type="button" role="tab"
+            :aria-selected="activeTab === type" :aria-controls="`labels-panel-${type}`" :tabindex="activeTab === type ? 0 : -1"
+            class="flex flex-1 items-center justify-center gap-1.5 border-b-2 px-2 py-3 capitalize focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+            :class="getTabClass(type)"
+            @click="activeTab = type" @keydown="onTabKey($event, i)">
+            {{ type }}
+            <span class="font-mono text-[11px] font-normal text-ink-faint">{{ namedCount(type) }}/{{ LABEL_SLOTS[type] }}</span>
+            <span v-if="hasDuplicateLabel(availableLabels[type])" class="h-2 w-2 shrink-0 rounded-full bg-crit" title="Has duplicate names"></span>
+            <span v-if="hasDuplicateLabel(availableLabels[type])" class="sr-only">, has duplicate names</span>
           </button>
         </div>
-        <LoadingIcon v-if="loadingData" class="w-8 h-8 animate-spin text-fdx-red fill-transparent mx-auto my-4" />
-        <LabelTable v-else :availableLabels="availableLabels[activeTab]" :labelType="activeTab"
-          :usage="usage[activeTab]" :max="LABEL_SLOTS[activeTab]"
-          @edit="editLabel" @add="addLabel" @removeLast="removeLastLabel" />
-      </div>
-      <div v-else class="grid grid-cols-3 gap-4">
-        <div v-for="type in TYPES" :key="type" class="card overflow-hidden">
-          <div class="panel-head">
+        <div v-for="type in TYPES" :key="type" :id="`labels-panel-${type}`" role="tabpanel" :aria-labelledby="`labels-tab-${type}`"
+          class="lg:card lg:overflow-hidden" :class="{ 'max-lg:hidden': activeTab !== type }">
+          <div class="panel-head max-lg:hidden">
             <h3 class="capitalize">{{ type }}</h3>
             <span class="font-mono text-xs text-ink-faint" :title="`${namedCount(type)} named slots, the device publishes up to ${LABEL_SLOTS[type]}`">
               {{ namedCount(type) }} named · {{ LABEL_SLOTS[type] }} max

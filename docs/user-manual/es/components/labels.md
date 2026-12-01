@@ -21,7 +21,8 @@ Sensors, Alarms).
 ![Vista Labels con las tres listas una junto a otra](../../images/labels-desktop.png)
 
 En una pantalla ancha las tres listas se muestran una junto a otra; en pantallas angostas cada
-lista es una pestaña. Arriba de las listas, **A sensor reads like** muestra cómo se ve la
+lista es una pestaña, con la cantidad de slots con nombre (por ejemplo **4/6**) y un punto rojo si
+tiene nombres duplicados. Arriba de las listas, **A sensor reads like** muestra cómo se ve la
 ubicación de un sensor, usando el primer nombre de cada lista.
 
 Cada lista tiene una cantidad fija de slots, definida por el mapa Modbus del equipo:
