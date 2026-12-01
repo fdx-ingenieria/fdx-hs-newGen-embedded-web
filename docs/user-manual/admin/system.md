@@ -17,7 +17,7 @@ The System card shows these editable fields:
 |-------|-------|-------------|
 | **Serial** | Up to 8 characters | Serial number of the unit. It also names the Wi-Fi network (`fdx-hs-<serial>`). |
 | **Reader on (ms)** | 100 to 5000 | Time the reader transmits in each inventory cycle. |
-| **Reader off (ms)** | 100 to 15000 | Rest time between inventory cycles. |
+| **Reader off (ms)** | 100 to 60000 | Rest time between inventory cycles. Longer rests keep the reader cooler at hot sites. |
 | **Measure period (s)** | 1 to 3600 | How often the collected readings become a new measurement (temperatures, alarms, Modbus). |
 | **Out-of-service alarm hold (min)** | Measure period to 1092 | How long an alarm stays active after the sensor that triggered it stops reporting. If every sensor of the alarm stops reporting, the alarm stays active until one comes back. |
 

@@ -166,19 +166,16 @@
   // ZMQ socket timeout). 10 s of continuous irradiation is overkill and runs hot —
   // most tags are discovered within a second, so 5 s is already generous.
   const T_ON_MAX_MS = 5_000
-  const T_OFF_MAX_MS = 15_000
+  const T_OFF_MAX_MS = 60_000  // long rests keep the reader cool at hot sites
   // Lower bound (mirror of backend): t_on/t_off below this are not physically
   // meaningful and can leave the reader in a degenerate state.
   const T_READER_MIN_MS = 100
-  // Both sliders share one track (0 – 15 000 ms) so the two knobs sit on the same
-  // visual scale; reader-on is just clamped to its lower ceiling (T_ON_MAX_MS).
   const measurePeriodSec = computed<number>({
     get: () => editableTimers.value.measure_period_s ?? 120,
     set: (value) => { editableTimers.value.measure_period_s = Math.round(value) },
   })
 
-  // reader-on shares the 0–15 000 track but locks at 10 000: the setter clamps so
-  // dragging the slider (or typing) past the ceiling snaps back to T_ON_MAX_MS.
+  // Typing past the ceiling snaps back to T_ON_MAX_MS.
   const readerOnModel = computed<number>({
     get: () => editableTimers.value.t_reader_on,
     set: (value) => { editableTimers.value.t_reader_on = Math.min(value, T_ON_MAX_MS) },
@@ -300,11 +297,11 @@
             <!-- Inventory timing subsection: advanced reader cadence knobs -->
             <div class="border-t border-line pt-4 mb-4">
               <div class="grid gap-5">
-                <!-- T reader on: slider + numeric, 0–10 000 ms -->
+                <!-- T reader on: slider + numeric, 0–5 000 ms -->
                 <div>
                   <label class="field-label !text-accent">Reader on (ms)</label>
                   <div class="flex items-center gap-3">
-                    <input type="range" min="0" max="15000" step="100"
+                    <input type="range" min="0" max="5000" step="100"
                       v-model.number="readerOnModel"
                       class="flex-1 accent-accent">
                     <input class="input !border-accent/40 w-28"
@@ -315,19 +312,19 @@
                   <p v-show="!validReaderOn(editableTimers.t_reader_on)" class="mt-1 text-sm text-crit">Must be between 100 and 5 000 ms.</p>
                 </div>
 
-                <!-- T reader off: slider + numeric, 0–20 000 ms -->
+                <!-- T reader off: slider + numeric, 0–60 000 ms -->
                 <div>
                   <label class="field-label !text-accent">Reader off (ms)</label>
                   <div class="flex items-center gap-3">
-                    <input type="range" min="0" max="15000" step="500"
+                    <input type="range" min="0" max="60000" step="1000"
                       v-model.number="editableTimers.t_reader_off"
                       class="flex-1 accent-accent">
                     <input class="input !border-accent/40 w-28"
-                      type="number" min="100" max="15000" step="1"
+                      type="number" min="100" max="60000" step="1"
                       v-model.number="editableTimers.t_reader_off">
                   </div>
-                  <p class="mt-1 text-sm text-ink-faint">100 – 15 000 ms. Rest time between inventory cycles.</p>
-                  <p v-show="!validReaderOff(editableTimers.t_reader_off)" class="mt-1 text-sm text-crit">Must be between 100 and 15 000 ms.</p>
+                  <p class="mt-1 text-sm text-ink-faint">100 – 60 000 ms. Rest time between inventory cycles. Longer rests keep the reader cooler.</p>
+                  <p v-show="!validReaderOff(editableTimers.t_reader_off)" class="mt-1 text-sm text-crit">Must be between 100 and 60 000 ms.</p>
                 </div>
 
                 <!-- Measure period: numeric only (1 s – 1 h no escala en slider) -->

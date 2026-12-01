@@ -18,7 +18,7 @@ La tarjeta System muestra estos campos editables:
 |-------|-------|-------------|
 | **Serial** | Hasta 8 caracteres | Número de serie de la unidad. También da nombre a la red Wi-Fi (`fdx-hs-<serial>`). |
 | **Reader on (ms)** | 100 a 5000 | Tiempo durante el cual el lector RFID transmite en cada ciclo de inventario. |
-| **Reader off (ms)** | 100 a 15000 | Tiempo de reposo entre ciclos de inventario. |
+| **Reader off (ms)** | 100 a 60000 | Tiempo de reposo entre ciclos de inventario. Reposos más largos mantienen más frío al lector en sitios calurosos. |
 | **Measure period (s)** | 1 a 3600 | Frecuencia con la que las lecturas recolectadas se convierten en una nueva medición (temperaturas, alarmas, Modbus). |
 | **Out-of-service alarm hold (min)** | Período de medición a 1092 | Tiempo durante el cual una alarma permanece activa después de que el sensor que la disparó deja de reportar. Si todos los sensores de la alarma dejan de reportar, la alarma permanece activa hasta que uno vuelva a reportar. |
 
