@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { ILabelData, LabelType } from '@/commons';
+  import { ILabelData, ISlotUsage, LABEL_SLOTS, LabelType } from '@/commons';
   import { CloseIcon, LoadingIcon, SendIcon } from '@/components/icons';
   import { PRESETS, PresetKey, applyLabelPreset } from '@/commons/installPresets';
   import { vLongPress } from '@/composables/longPress';
@@ -11,40 +11,73 @@
 
   const globalStore = useGlobalStore()
 
-  let sizeWatcher:any = null
+  let sizeWatcher: MediaQueryList | null = null
+  const TYPES = Object.values(LabelType)
   const availableLabels: Ref<ILabelData> = ref({ equipment: [], location: [], position: [] })
-  const activeTab = ref<string>(LabelType.EQUIPMENT)
+  const activeTab = ref<LabelType>(LabelType.EQUIPMENT)
   const hasUnsavedChanges = ref(false)
   const isLargeScreen = ref(false)
   const loadingData = ref(true)
   const savingData = ref(false)
-  const { getAvailableLabels } = storeToRefs(globalStore)
+  const { getAvailableLabels, getConfiguredSensors, getConfiguredAlarms } = storeToRefs(globalStore)
 
   watch(getAvailableLabels, () => {
     // force deep copy
     availableLabels.value = JSON.parse(JSON.stringify(globalStore.getAvailableLabels))
   })
 
+  // Saved sensors and alarms per slot of each list; an alarm counts once per slot it watches.
+  const usage = computed((): Record<LabelType, ISlotUsage[]> => {
+    const out: Record<LabelType, ISlotUsage[]> = { equipment: [], location: [], position: [] }
+    const bump = (type: LabelType, index: number | undefined, key: keyof ISlotUsage) => {
+      if (!index) return
+      const u = out[type][index] ?? (out[type][index] = { sensors: 0, alarms: 0 })
+      u[key]++
+    }
+    getConfiguredSensors.value.forEach(s => {
+      bump(LabelType.EQUIPMENT, s.config.equipment, 'sensors')
+      bump(LabelType.LOCATION, s.config.location, 'sensors')
+      bump(LabelType.POSITION, s.config.position, 'sensors')
+    })
+    getConfiguredAlarms.value.forEach(a => {
+      new Set(a.fields.map(f => f.equipment)).forEach(i => bump(LabelType.EQUIPMENT, i, 'alarms'))
+      new Set(a.fields.map(f => f.location)).forEach(i => bump(LabelType.LOCATION, i, 'alarms'))
+    })
+    return out
+  })
+
+  const usedBy = (type: LabelType, index: number): number => {
+    const u = usage.value[type][index]
+    return u ? u.sensors + u.alarms : 0
+  }
+  const usageText = (type: LabelType, index: number): string => {
+    const u = usage.value[type][index]
+    if (!u) return ''
+    const part = (n: number, w: string) => (n ? `${n} ${w}${n === 1 ? '' : 's'}` : '')
+    return [part(u.sensors, 'sensor'), part(u.alarms, 'alarm')].filter(Boolean).join(' and ')
+  }
+
+  const namedCount = (type: LabelType): number => availableLabels.value[type].filter((l, i) => i > 0 && !!l).length
+
   const editLabel = (type: LabelType, index: number, value: string) => {
     availableLabels.value[type][index] = value
-    hasUnsavedChanges.value = true
-
-    if (JSON.stringify(globalStore.getAvailableLabels) === JSON.stringify(availableLabels.value)) {
-      hasUnsavedChanges.value = false
-    }
+    hasUnsavedChanges.value = JSON.stringify(globalStore.getAvailableLabels) !== JSON.stringify(availableLabels.value)
   }
 
   const addLabel = (type: LabelType) => {
+    if (availableLabels.value[type].length - 1 >= LABEL_SLOTS[type]) return
     availableLabels.value[type].push('')
     hasUnsavedChanges.value = true
   }
 
-  // Only the trailing slot can be removed (LabelTable only shows the button on
-  // the last row) — indices are referenced by sensors/config, so shrinking
-  // from the middle would silently reassign what every other index means.
+  // Only the trailing slot can go: sensors and alarms store slot numbers, so removing one in the middle would shift them.
   const removeLastLabel = (type: LabelType) => {
-    if (availableLabels.value[type].length <= 1) return
-    availableLabels.value[type].pop()
+    const list = availableLabels.value[type]
+    if (list.length <= 1) return
+    const index = list.length - 1
+    if (usedBy(type, index) && !window.confirm(
+      `Slot ${index}${list[index] ? ` (${list[index]})` : ''} is used by ${usageText(type, index)}. Remove it anyway? They will show no ${type}.`)) return
+    list.pop()
     hasUnsavedChanges.value = true
   }
 
@@ -55,12 +88,18 @@
     return noEmpty.length !== uniqueLabels.size;
   };
 
-  const hasAnyDuplicateLabel = computed((): boolean => {
-    const labelTypes = Object.values(LabelType);
-    return labelTypes.some(type => hasDuplicateLabel(availableLabels.value[type]));
-  });
+  const hasAnyDuplicateLabel = computed((): boolean => TYPES.some(type => hasDuplicateLabel(availableLabels.value[type])))
+
+  // Used slots left without a name; removed ones were already confirmed when removed.
+  const emptiedInUse = computed(() => TYPES.flatMap(type => availableLabels.value[type]
+    .map((name, index) => ({ type, index, name }))
+    .filter(s => s.index > 0 && !s.name && usedBy(type, s.index))))
 
   const saveLabel = () => {
+    if (emptiedInUse.value.length) {
+      const list = emptiedInUse.value.map(s => `${s.type} slot ${s.index} (${usageText(s.type, s.index)})`).join('\n')
+      if (!window.confirm(`These slots are in use and have no name:\n${list}\n\nSave anyway? Their sensors will show no name.`)) return
+    }
     savingData.value = true
     globalStore.updateLabels(availableLabels.value)
       .then(() => hasUnsavedChanges.value = false)
@@ -87,11 +126,11 @@
     return 'border-transparent text-ink-faint hover:text-ink hover:border-line'
   }
 
-  const handleMqlChange = (e: any) => {
+  const handleMqlChange = (e: MediaQueryListEvent) => {
     isLargeScreen.value = e.matches
   }
 
-  const preventUnsaved = (e: any) => {
+  const preventUnsaved = (e: BeforeUnloadEvent) => {
     if (!hasUnsavedChanges.value) return
     e.preventDefault()
     e.returnValue = ""
@@ -109,9 +148,11 @@
     isLargeScreen.value = sizeWatcher.matches
     sizeWatcher.addEventListener('change', handleMqlChange)
     window.addEventListener("beforeunload", preventUnsaved)
-
     try {
+      // Sensors before alarms (alarms resolve their sensors); both only feed the usage counts.
       await globalStore.loadLabels()
+      await globalStore.loadSensors()
+      await globalStore.loadAlarms()
     } catch {
       // apiFetch already showed the error.
     } finally {
@@ -120,7 +161,7 @@
   })
 
   onUnmounted(() => {
-    sizeWatcher.removeEventListener('change', handleMqlChange)
+    sizeWatcher?.removeEventListener('change', handleMqlChange)
     window.removeEventListener("beforeunload", preventUnsaved);
   })
 </script>
@@ -155,7 +196,7 @@
 
       <div v-if="!isLargeScreen" class="card overflow-hidden">
         <div class="flex border-b border-line px-2 text-sm font-semibold" role="tablist">
-          <button v-for="labelType in LabelType" :key="labelType" type="button" role="tab"
+          <button v-for="labelType in TYPES" :key="labelType" type="button" role="tab"
             :aria-selected="activeTab === labelType"
             class="flex-1 border-b-2 px-3 py-3 capitalize"
             :class="getTabClass(labelType)"
@@ -165,17 +206,21 @@
           </button>
         </div>
         <LoadingIcon v-if="loadingData" class="w-8 h-8 animate-spin text-fdx-red fill-transparent mx-auto my-4" />
-        <LabelTable v-else :availableLabels="availableLabels[activeTab as LabelType]" :labelType="activeTab as LabelType"
+        <LabelTable v-else :availableLabels="availableLabels[activeTab]" :labelType="activeTab"
+          :usage="usage[activeTab]" :max="LABEL_SLOTS[activeTab]"
           @edit="editLabel" @add="addLabel" @removeLast="removeLastLabel" />
       </div>
       <div v-else class="grid grid-cols-3 gap-4">
-        <div v-for="labelType in LabelType" :key="labelType" class="card overflow-hidden">
+        <div v-for="type in TYPES" :key="type" class="card overflow-hidden">
           <div class="panel-head">
-            <h3 class="capitalize">{{ labelType }}</h3>
-            <span class="font-mono text-xs text-ink-faint">{{ Math.max(0, availableLabels[labelType].length - 1) }} slots</span>
+            <h3 class="capitalize">{{ type }}</h3>
+            <span class="font-mono text-xs text-ink-faint" :title="`${namedCount(type)} named slots, the device publishes up to ${LABEL_SLOTS[type]}`">
+              {{ namedCount(type) }} named · {{ LABEL_SLOTS[type] }} max
+            </span>
           </div>
           <LoadingIcon v-if="loadingData" class="w-8 h-8 animate-spin text-fdx-red fill-transparent mx-auto my-4" />
-          <LabelTable v-else :availableLabels="availableLabels[labelType]" :labelType="labelType"
+          <LabelTable v-else :availableLabels="availableLabels[type]" :labelType="type"
+            :usage="usage[type]" :max="LABEL_SLOTS[type]"
             @edit="editLabel" @add="addLabel" @removeLast="removeLastLabel" />
         </div>
       </div>
@@ -183,9 +228,11 @@
       <!-- Sticks to the bottom of the view while there is something to save. -->
       <div v-if="hasUnsavedChanges"
         class="card sticky bottom-4 mt-4 flex flex-wrap items-center gap-3 border-l-4 p-3"
-        :class="hasAnyDuplicateLabel ? 'border-l-crit' : 'border-l-accent'" role="status">
+        :class="hasAnyDuplicateLabel ? 'border-l-crit' : emptiedInUse.length ? 'border-l-warn' : 'border-l-accent'" role="status">
         <p class="flex-1 text-sm font-medium" :class="hasAnyDuplicateLabel ? 'text-crit' : 'text-ink'">
-          {{ hasAnyDuplicateLabel ? 'Fix the duplicate names before saving.' : 'You have unsaved label changes.' }}
+          {{ hasAnyDuplicateLabel ? 'Fix the duplicate names before saving.'
+            : emptiedInUse.length ? `You have unsaved changes; ${emptiedInUse.length} slot${emptiedInUse.length > 1 ? 's' : ''} in use will have no name.`
+            : 'You have unsaved label changes.' }}
         </p>
         <button type="button" class="btn-ghost" :disabled="savingData" @click="discardChanges()">Discard</button>
         <button type="button" class="btn-primary" :disabled="savingData || hasAnyDuplicateLabel" @click="saveLabel()">

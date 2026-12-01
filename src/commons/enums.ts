@@ -12,6 +12,13 @@ export enum LabelType {
   POSITION = 'position',
 }
 
+// Named slots per list (slot 0 excluded); mirror of the backend's LABELS_*_SLOTS, fixed by the Modbus map.
+export const LABEL_SLOTS: Record<LabelType, number> = {
+  [LabelType.EQUIPMENT]: 6,
+  [LabelType.LOCATION]: 6,
+  [LabelType.POSITION]: 5,
+}
+
 export const ModbusBitParity = [
   'none',
   'odd',

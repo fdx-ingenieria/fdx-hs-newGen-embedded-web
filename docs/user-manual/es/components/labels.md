@@ -23,11 +23,25 @@ Sensors, Alarms).
 En una pantalla ancha las tres listas se muestran una junto a otra; en pantallas angostas cada
 lista es una pestaña.
 
+Cada lista tiene una cantidad fija de slots, definida por el mapa Modbus del equipo:
+
+| Lista | Slots |
+|------|-------|
+| **Equipment** | 6 |
+| **Location** | 6 |
+| **Position** | 5 |
+
+Junto a cada nombre se ve cuántos sensores (ícono de sensor) y alarmas (campana) usan ese slot, o
+**free** si nada lo usa. Sirve para saber qué afecta un cambio antes de guardarlo.
+
 | Acción | Cómo |
 |--------|-----|
 | Renombrar un slot | Escriba en su campo. Hasta 20 caracteres. Déjelo vacío para marcar el slot como no utilizado. |
-| Agregar un slot | Presione **Add slot** debajo de la lista. |
-| Eliminar un slot | Solo se puede eliminar el último slot de una lista, con el botón de eliminar de su fila. Los slots intermedios no se pueden eliminar porque los sensores y las alarmas los referencian por número; en su lugar, déjelos vacíos. |
+| Agregar un slot | Presione **Add slot** debajo de la lista. El contador junto al botón muestra los slots usados sobre el máximo; el botón se desactiva cuando la lista está completa. |
+| Eliminar un slot | Solo se puede eliminar el último slot de una lista, con el botón de eliminar de su fila. Los slots intermedios no se pueden eliminar porque los sensores y las alarmas los referencian por número; en su lugar, déjelos vacíos. Si el slot está en uso, se pide confirmación. |
+
+Un slot en uso que queda vacío se resalta en ámbar con el aviso **Used by N sensors: they will
+show no name**. Guardar con slots así pide confirmación.
 
 No se puede usar el mismo nombre dos veces en una lista. Los nombres duplicados se resaltan con un
 borde rojo y no se puede guardar hasta que se corrijan.

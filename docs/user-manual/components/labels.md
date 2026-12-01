@@ -20,11 +20,25 @@ so renaming a slot renames it everywhere at once (Overview, Sensors, Alarms).
 
 On a wide screen the three lists are shown side by side; on narrow screens each list is a tab.
 
+Each list has a fixed number of slots, set by the Modbus map of the device:
+
+| List | Slots |
+|------|-------|
+| **Equipment** | 6 |
+| **Location** | 6 |
+| **Position** | 5 |
+
+Next to each name you can see how many sensors (sensor icon) and alarms (bell) use that slot, or
+**free** when nothing uses it. Use it to know what a change will affect before saving.
+
 | Action | How |
 |--------|-----|
 | Rename a slot | Type in its field. Up to 20 characters. Leave it empty to mark the slot as unused. |
-| Add a slot | Press **Add slot** under the list. |
-| Remove a slot | Only the last slot of a list can be removed, with the remove button on its row. Middle slots cannot be removed because sensors and alarms refer to them by number; leave them empty instead. |
+| Add a slot | Press **Add slot** under the list. The counter next to it shows the slots used out of the maximum; the button turns off when the list is full. |
+| Remove a slot | Only the last slot of a list can be removed, with the remove button on its row. Middle slots cannot be removed because sensors and alarms refer to them by number; leave them empty instead. If the slot is in use, you are asked to confirm. |
+
+A slot in use that is left empty is outlined in amber with the warning **Used by N sensors: they
+will show no name**. Saving with such slots asks for confirmation.
 
 The same name cannot be used twice in one list. Duplicated names are outlined in red and saving
 is blocked until you fix them.

@@ -7,6 +7,12 @@ export interface ILabelData {
   position: string[];
 }
 
+// How many saved sensors and alarms point at a label slot.
+export interface ISlotUsage {
+  sensors: number;
+  alarms: number;
+}
+
 export interface ILabel {
   index: number;
   name: string;
