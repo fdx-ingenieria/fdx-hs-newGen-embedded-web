@@ -59,7 +59,7 @@ the service functions add.
 | Sensors | `/configuration/sensors` | `components/sensors.md` | `admin/00-service-access.md` (Installation shortcut) | `src/views/configuration/Sensors.vue`, `src/components/sensors/{SensorEditForm,QuickSetup,SensorTable}.vue`, `src/composables/placement.ts` |
 | Installation | `/configuration/installation` | | `admin/installation.md` | `src/views/configuration/Installation.vue`, `src/composables/placement.ts` |
 | Alarms | `/configuration/alarms` | `components/alarms.md` | `admin/alarms.md` | `src/views/configuration/Alarms.vue`, `src/components/alarms/{AlarmsTable,EditForm}.vue`, `src/commons/installPresets.ts` |
-| RFID Config | `/configuration/readerConfig` | `components/rfid-config.md` | `admin/rfid-config.md` | `src/views/configuration/ReaderConfig.vue` |
+| RFID Config | `/configuration/readerConfig` | `components/rfid-config.md` | `admin/rfid-config.md` | `src/views/configuration/ReaderConfig.vue`, `src/components/reader/ReadPower.vue` |
 | Modbus | `/modbus` | `components/modbus.md` | | `src/views/Modbus.vue`, `src/components/modbus/SimpleTable.vue` |
 | Logs | `/admin/logs` | | `admin/logs.md` | `src/views/admin/LogsAdmin.vue`, `src/components/logs/*` |
 

@@ -12,7 +12,6 @@ double click** on a computer, **press and hold** on a touch screen).
 | Field | Values | Description |
 |-------|--------|-------------|
 | **Tag Encoding** | FM0, Miller 2, Miller 4, Miller 8 | Encoding of the tag replies. |
-| **Read power (dBm)** | 1.0 to 30.0 | Transmit power for reading, in dBm with one decimal. The page also shows it in mW (30 dBm = 1000 mW). |
 | **Write power (dBm)** | 1.0 to 30.0 | Transmit power for writing, in dBm with one decimal. |
 | **Active antennas** | Comma separated list, for example `0,1,2,3` | Antenna ports used by the reader. |
 | **Q (algorithm)** | AUTO, Q0 to Q15 | Anti-collision parameter of the inventory. |
@@ -28,8 +27,10 @@ Buttons:
 | **Restore factory defaults** | After a confirmation, overwrites every reader setting with the factory values. Needs the password. |
 | **Cancel** | Hides the advanced fields and discards their changes. |
 
-The new values reach the reader as soon as they are saved, with no restart. More power does not
-always read better: in a tight space a lower power can read more sensors.
+The read power is not here: it has its own card in the user view, with no password (see
+[Read power](../components/rfid-config.md#read-power)). The new values reach the reader as soon as
+they are saved, with no restart. More power does not always read better: in a tight space a lower
+power can read more sensors.
 
 Changing these values affects how reliably the sensors are read. Change them only following FDX
 instructions, and check the result with the [Installation](installation.md) tool.

@@ -16,6 +16,7 @@ export { default as NetworkDisconnectedIcon } from './NetworkDisconnectedIcon.vu
 export { default as PieIcon } from './PieIcon.vue'
 export { default as PlayIcon } from './PlayIcon.vue'
 export { default as PlusIcon } from './PlusIcon.vue'
+export { default as MinusIcon } from './MinusIcon.vue'
 export { default as RemoveIcon } from './RemoveIcon.vue'
 export { default as RefreshIcon } from './RefreshIcon.vue'
 export { default as SearchIcon } from './SearchIcon.vue'

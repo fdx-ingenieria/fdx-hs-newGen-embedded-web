@@ -2,6 +2,7 @@
   import { vLongPress } from '@/composables/longPress';
   import { IReaderConfig, Region, TagEncoding, ReaderQ, ReaderSession, ReaderTarget, isValidInteger } from '@/commons';
   import { AlertIcon, CloseIcon, LoadingIcon, RefreshIcon, SearchIcon, SendIcon } from '@/components/icons';
+  import ReadPower from '@/components/reader/ReadPower.vue';
   import { useGlobalStore } from '@/stores/global'
   import { storeToRefs } from 'pinia';
   import { Ref, computed, onMounted, onUnmounted, ref, watch } from 'vue'
@@ -38,7 +39,6 @@
     get: () => editable.value[key] / 100,
     set: (dbm: number) => { editable.value[key] = Math.round(Number(dbm) * 100) },
   })
-  const readPwrDbm = cdbmField('read_pwr')
   const writePwrDbm = cdbmField('write_pwr')
 
   const cdbmToMw = (cdbm: number): string => {
@@ -118,6 +118,10 @@
     }
   }
 
+  // Read power is saved on its own; keep the form copy in step so it is not flagged as unsaved.
+  const powerDirty = ref(false)
+  const onPowerApplied = (cdbm: number) => { editable.value.read_pwr = cdbm }
+
   const cancelAdmin = () => {
     adminMode.value = false
     advancedUpdated.value = null
@@ -125,13 +129,13 @@
   }
 
   const preventUnsaved = (e: any) => {
-    if (!hasUnsavedChanges.value) return
+    if (!hasUnsavedChanges.value && !powerDirty.value) return
     e.preventDefault()
     e.returnValue = ""
   }
 
   onBeforeRouteLeave((_to, _from, next) => {
-    if (hasUnsavedChanges.value && !window.confirm('Leave without saving your reader changes?')) {
+    if ((hasUnsavedChanges.value || powerDirty.value) && !window.confirm('Leave without saving your reader changes?')) {
       return
     }
     next()
@@ -188,6 +192,8 @@
         </div>
       </div>
 
+      <ReadPower @update:dirty="powerDirty = $event" @applied="onPowerApplied" />
+
       <div class="card overflow-hidden py-4 px-4 md:px-6">
         <!-- Ctrl+Shift+double click (or long press) on the section name opens the advanced settings. -->
         <h2 class="mb-4 select-none text-base font-semibold [-webkit-touch-callout:none]"
@@ -214,15 +220,6 @@
                 <select v-model="editable.tag_encoding" class="input">
                   <option v-for="item in TagEncoding" :key="item.value" :value="item.value">{{ item.label }}</option>
                 </select>
-              </div>
-              <div>
-                <label class="field-label">Read power (dBm)</label>
-                <input class="input"
-                  type="number" step="0.1" min="1" max="30"
-                  v-model.number="readPwrDbm"
-                  placeholder="Read power in dBm">
-                <p class="mt-2 text-sm text-ink-faint">1.0 to 30.0 dBm<span v-show="validReadWritePowerValue(editable.read_pwr)"> (about {{ cdbmToMw(editable.read_pwr) }} mW)</span>.</p>
-                <p v-show="!validReadWritePowerValue(editable.read_pwr)" class="mt-2 text-sm text-crit">Value out of range.</p>
               </div>
               <div>
                 <label class="field-label">Write power (dBm)</label>

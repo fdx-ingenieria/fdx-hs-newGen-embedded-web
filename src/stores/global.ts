@@ -712,6 +712,12 @@ export const useGlobalStore = defineStore('global', () => {
     return result
   }
 
+  // Read power only (cdBm), no password; mutated in place so the views' unsaved edits of other fields survive.
+  async function updateReadPower(cdbm: number): Promise<void> {
+    await apiFetch('/api/config/reader/read_pwr', { method: 'POST', body: JSON.stringify({ read_pwr: cdbm }) })
+    readerConfigData.value.read_pwr = cdbm
+  }
+
   // Restores the reader configuration to factory defaults. Admin-gated: a wrong or
   // missing password returns 403, which apiFetch surfaces as a thrown error (the
   // view catches it and nothing is reloaded). On success the reset config is reloaded.
@@ -1041,6 +1047,7 @@ export const useGlobalStore = defineStore('global', () => {
     loadReaderConfigData,
     updateReaderConfigData,
     resetReaderConfigToFactory,
+    updateReadPower,
     loadModbusTable,
     getModbusTable,
     loadAntennaGroups,
