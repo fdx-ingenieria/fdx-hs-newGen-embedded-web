@@ -16,8 +16,8 @@ the page.
 |------|-------|
 | **Active alarms** | Alarms triggered right now, out of the alarms **in use** (alarms with a function and at least one location). A bell appears while any alarm is active. |
 | **Sensors in alarm** | Sensors that are causing an active alarm, out of all configured sensors. |
-| **Lowest temp** | The lowest temperature among the configured sensors, with the sensor name. |
-| **Highest temp** | The highest temperature among the configured sensors, with the sensor name. |
+| **Lowest temp** | The lowest temperature among the configured sensors, with the sensor name, its equipment and its location · position. |
+| **Highest temp** | The highest temperature among the configured sensors, with the sensor name, its equipment and its location · position. |
 
 A sensor that stops reporting keeps its last real temperature in **Lowest temp** and
 **Highest temp**, so an overheating sensor that loses signal does not disappear from the summary.

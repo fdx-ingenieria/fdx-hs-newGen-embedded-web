@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { ISensorData } from '@/commons';
+  import { ISensor, LabelType } from '@/commons';
   import AlarmsTable from '@/components/alarms/AlarmsTable.vue';
   import RelayPanel from '@/components/relays/RelayPanel.vue';
   import {
@@ -91,29 +91,27 @@
     return 'border-transparent text-ink-faint hover:text-ink hover:border-line'
   }
 
+  // Min/max over every configured sensor; one that lost signal keeps its last real reading, only never-read ones are skipped.
   const temperatures = computed(() => {
-    // Min/max sobre TODOS los sensores configurados (mismo set que la tabla), no
-    // solo los que pertenecen a una alarma. Fail-safe: un sensor fuera de servicio
-    // que tuvo lectura real SIGUE contando (si se calienta hasta perder señal no
-    // debe desaparecer de "Highest"). Solo se excluyen los que nunca leyeron.
-    const readings: ISensorData[] = []
-    getConfiguredSensors.value.forEach(sensor => {
-      const data = sensor.data
-      if (!data) return
-      if (!data.n_readings) return
-      if (typeof data.temp !== 'number' || Number.isNaN(data.temp)) return
-      readings.push(data)
-    });
-
+    const readings: ISensor[] = getConfiguredSensors.value.filter(s =>
+      !!s.data?.n_readings && typeof s.data.temp === 'number' && !Number.isNaN(s.data.temp))
     if (readings.length === 0) return { min: undefined, max: undefined }
 
     let min = readings[0]
     let max = readings[0]
-    for (const r of readings) {
-      if (r.temp < min.temp) min = r
-      if (r.temp > max.temp) max = r
+    for (const s of readings) {
+      if (s.data!.temp < min.data!.temp) min = s
+      if (s.data!.temp > max.data!.temp) max = s
     }
     return { min, max }
+  })
+
+  // Where a sensor is installed, with a dash for an unlabeled slot.
+  const labelOrDash = (type: LabelType, index: number | undefined): string =>
+    (index && globalStore.getAvailableLabels[type]?.[index]) || '–'
+  const placeOf = (s: ISensor) => ({
+    equipment: labelOrDash(LabelType.EQUIPMENT, s.config.equipment),
+    spot: `${labelOrDash(LabelType.LOCATION, s.config.location)} · ${labelOrDash(LabelType.POSITION, s.config.position)}`,
   })
 
   const alarmed = computed(() => {
@@ -194,13 +192,20 @@
           <ThermometerLowIcon class="h-8 w-8" />
         </div>
         <LoadingIcon v-if="!temperatures.min" class="mx-auto h-7 w-7 animate-spin fill-transparent text-brand" />
-        <div v-else class="min-w-0 flex-1" title="Lowest">
+        <div v-else class="min-w-0 flex-1">
           <h3 class="field-label mb-0">Lowest temp</h3>
           <p class="flex items-baseline gap-1">
-            <span class="font-mono text-3xl max-sm:text-2xl font-bold leading-none text-info">{{ temperatures.min?.temp.toFixed(1) }}</span>
+            <span class="font-mono text-3xl max-sm:text-2xl font-bold leading-none text-info">{{ temperatures.min.data!.temp.toFixed(1) }}</span>
             <span class="text-sm font-semibold text-ink-faint">°C</span>
           </p>
-          <small class="block truncate font-mono text-xs text-ink-faint" :title="`EPC: ${temperatures.min?.id}`">{{ temperatures.min?.EPC }}</small>
+          <dl class="mt-1.5 min-w-0 space-y-0.5 text-xs leading-tight" :title="`${temperatures.min.EPC}: ${placeOf(temperatures.min).equipment} / ${placeOf(temperatures.min).spot}`">
+            <dt class="sr-only">Sensor</dt>
+            <dd class="truncate font-mono text-ink-faint">{{ temperatures.min.EPC }}</dd>
+            <dt class="sr-only">Equipment</dt>
+            <dd class="truncate font-semibold text-ink-soft">{{ placeOf(temperatures.min).equipment }}</dd>
+            <dt class="sr-only">Location and position</dt>
+            <dd class="truncate text-ink-soft">{{ placeOf(temperatures.min).spot }}</dd>
+          </dl>
         </div>
       </div>
 
@@ -210,13 +215,20 @@
           <ThermometerHighIcon class="h-8 w-8" />
         </div>
         <LoadingIcon v-if="!temperatures.max" class="mx-auto h-7 w-7 animate-spin fill-transparent text-brand" />
-        <div v-else class="min-w-0 flex-1" title="Highest">
+        <div v-else class="min-w-0 flex-1">
           <h3 class="field-label mb-0">Highest temp</h3>
           <p class="flex items-baseline gap-1">
-            <span class="font-mono text-3xl max-sm:text-2xl font-bold leading-none text-crit">{{ temperatures.max?.temp.toFixed(1) }}</span>
+            <span class="font-mono text-3xl max-sm:text-2xl font-bold leading-none text-crit">{{ temperatures.max.data!.temp.toFixed(1) }}</span>
             <span class="text-sm font-semibold text-ink-faint">°C</span>
           </p>
-          <small class="block truncate font-mono text-xs text-ink-faint" :title="`EPC: ${temperatures.max?.id}`">{{ temperatures.max?.EPC }}</small>
+          <dl class="mt-1.5 min-w-0 space-y-0.5 text-xs leading-tight" :title="`${temperatures.max.EPC}: ${placeOf(temperatures.max).equipment} / ${placeOf(temperatures.max).spot}`">
+            <dt class="sr-only">Sensor</dt>
+            <dd class="truncate font-mono text-ink-faint">{{ temperatures.max.EPC }}</dd>
+            <dt class="sr-only">Equipment</dt>
+            <dd class="truncate font-semibold text-ink-soft">{{ placeOf(temperatures.max).equipment }}</dd>
+            <dt class="sr-only">Location and position</dt>
+            <dd class="truncate text-ink-soft">{{ placeOf(temperatures.max).spot }}</dd>
+          </dl>
         </div>
       </div>
     </div>

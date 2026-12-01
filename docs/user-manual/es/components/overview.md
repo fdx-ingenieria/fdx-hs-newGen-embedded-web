@@ -16,8 +16,8 @@ real; no es necesario recargar la página.
 |------|-------|
 | **Active alarms** | Alarmas disparadas en este momento, sobre el total de alarmas **in use** (en uso: alarmas con una función y al menos una ubicación). Mientras haya alguna alarma activa aparece una campana. |
 | **Sensors in alarm** | Sensores que están causando una alarma activa, sobre el total de sensores configurados. |
-| **Lowest temp** | La temperatura más baja entre los sensores configurados, con el nombre del sensor. |
-| **Highest temp** | La temperatura más alta entre los sensores configurados, con el nombre del sensor. |
+| **Lowest temp** | La temperatura más baja entre los sensores configurados, con el nombre del sensor, su equipo y su ubicación · posición. |
+| **Highest temp** | La temperatura más alta entre los sensores configurados, con el nombre del sensor, su equipo y su ubicación · posición. |
 
 Un sensor que deja de informar conserva su última temperatura real en **Lowest temp** y
 **Highest temp**, de modo que un sensor sobrecalentado que pierde la señal no desaparece del
