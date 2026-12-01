@@ -267,7 +267,7 @@
       </div>
       <p class="text-sm text-ink-soft mb-1">
         {{ getFastDetectionActive
-          ? 'Fast detection running — groups lock in seconds while it lasts.'
+          ? 'Fast detection running: groups lock in seconds while it lasts.'
           : 'EPC group currently locked per antenna.' }}
       </p>
       <p class="text-xs text-ink-faint mb-3">
@@ -279,7 +279,7 @@
           class="flex flex-col items-center justify-center min-h-16 px-3 py-2 rounded-lg border border-line bg-panel-soft">
           <span class="text-xs text-ink-faint">Antenna {{ entry.antenna }}</span>
           <span class="font-mono text-sm font-semibold" :class="entry.group ? 'text-accent/70' : 'text-ink-faint'">
-            {{ entry.group || '—' }}
+            {{ entry.group || '–' }}
           </span>
           <!-- Live tally of the voting window in progress: feedback while (or
                before) a group locks, instead of a silent wait. -->
