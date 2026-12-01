@@ -92,13 +92,17 @@ pestaña. Su navegador recuerda la última que utilizó.
 
 El mapa dibuja un bloque por equipo, con las ubicaciones como filas y las posiciones como
 columnas, de modo que la disposición coincide con el equipo físico. Cada celda muestra el nombre
-del sensor, la temperatura, la calidad, la cantidad de lecturas, la antigüedad de la última
-temperatura válida y su slot Modbus. Junto a cada ubicación, **Δ N °C** es la diferencia entre su sensor más
+del sensor, la temperatura con su desvío estándar y la calidad. La franja inferior de la celda
+reúne la cantidad de lecturas, la antigüedad de la última temperatura válida en segundos, el ID del
+sensor y su slot Modbus (en teléfonos, solo las lecturas y la antigüedad). Junto a cada ubicación, **Δ N °C** es la diferencia entre su sensor más
 caliente y el más frío, una forma rápida de detectar un punto más caliente que los demás.
 
 Las celdas marcadas como **Empty** no tienen sensor. Un bloque con una alarma activa muestra una
 marca **Alarm**. Los sensores cuya ubicación o posición no tiene etiqueta solo se muestran en la
 vista de lista.
+
+**Next reading in N s**, arriba de los bloques, muestra el tiempo restante hasta la próxima
+medición; su barra se llena a medida que transcurre el período de medición.
 
 ![Pestaña Sensors en vista de mapa, un bloque de equipo](../../images/overview-map.png)
 

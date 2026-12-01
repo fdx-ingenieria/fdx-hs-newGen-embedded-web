@@ -89,13 +89,18 @@ remembers the last one you used.
 **Map view**
 
 The map draws one block per equipment, with locations as rows and positions as columns, so the
-layout matches the physical equipment. Each cell shows the sensor name, temperature, quality,
-number of readings, age of the last valid temperature and its Modbus slot. Next to each location,
+layout matches the physical equipment. Each cell shows the sensor name, temperature and its
+standard deviation, and quality. The strip at the bottom of the cell holds the number of readings,
+the age of the last valid temperature in seconds, the sensor ID and its Modbus slot (on phones only
+the readings and the age). Next to each location,
 **Δ N °C** is the difference between its hottest and coolest sensor, a quick way to spot a
 point running hotter than the others.
 
 Cells marked **Empty** have no sensor. A block with an active alarm shows an **Alarm** flag.
 Sensors whose location or position has no label are only shown in the list view.
+
+**Next reading in N s**, above the blocks, shows the time left until the next measurement; its bar
+fills up as the measurement period runs.
 
 ![Sensors tab in map view, one equipment block](../images/overview-map.png)
 

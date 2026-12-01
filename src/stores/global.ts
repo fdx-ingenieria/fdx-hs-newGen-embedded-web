@@ -178,6 +178,7 @@ export const useGlobalStore = defineStore('global', () => {
   const getInstallActive = computed(() => installActive.value)
   const getInstallRemainingS = computed(() => installRemainingS.value)
   const getMeasureNextAt = computed(() => measureNextAt.value)
+  const getMeasurePeriodS = computed(() => measurePeriodS.value)
   const getRelays = computed(() => relays.value)
   const getConfiguredSensors = computed(() => availableSensors.value.filter(sensor => !!sensor.config.equipment))
   const getAvailableAlarms = computed(() => availableAlarms.value)
@@ -1051,6 +1052,7 @@ export const useGlobalStore = defineStore('global', () => {
     getInstallActive,
     getInstallRemainingS,
     getMeasureNextAt,
+    getMeasurePeriodS,
     getRelays,
     startInstallMode,
     stopInstallMode,
