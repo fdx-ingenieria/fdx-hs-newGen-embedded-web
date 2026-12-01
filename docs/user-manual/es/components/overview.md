@@ -118,7 +118,7 @@ la antigüedad y el ID en la franja inferior.
 ## Pestaña Alarms {#alarms-tab}
 
 Una lista de solo lectura de las alarmas (ver [Alarms](alarms.md) para las columnas). Las alarmas
-activas se resaltan en rojo. Haga clic en una alarma para desplegar los sensores que vigila con
-sus valores en tiempo real; haga clic nuevamente para contraerla.
+activas se resaltan en rojo. Haga clic en una alarma, o llegue a ella con Tab y presione Enter,
+para desplegar los sensores que vigila con sus valores en tiempo real; repita para contraerla.
 
 ![La pestaña Alarms, con una alarma activa](../../images/overview-alarms.png)

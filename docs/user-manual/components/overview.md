@@ -115,7 +115,7 @@ name, labels, temperature and quality, with readings, age and ID in the strip at
 ## Alarms tab
 
 A read-only list of the alarms (see [Alarms](alarms.md) for the columns). Active alarms are
-highlighted in red. Click an alarm to expand the sensors it watches with their live values; click
-it again to collapse.
+highlighted in red. Click an alarm, or reach it with Tab and press Enter, to expand the sensors it
+watches with their live values; do it again to collapse.
 
 ![The Alarms tab, with one alarm active](../images/overview-alarms.png)

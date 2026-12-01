@@ -81,12 +81,11 @@
     <div class="flex flex-col md:flex-row items-center justify-between space-y-3 md:space-y-0 md:space-x-4 p-4">
       <div class="w-full md:w-1/2">
         <div class="flex items-center">
-          <label for="simple-search" class="sr-only">Search</label>
           <div class="relative w-full">
             <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-              <SearchIcon class="w-5 h-5 text-ink-faint" />
+              <SearchIcon class="w-5 h-5 text-ink-faint" aria-hidden="true" />
             </div>
-            <input v-model="searchText" type="text" class="input pl-10" placeholder="Search">
+            <input v-model="searchText" type="search" class="input pl-10" placeholder="Search" aria-label="Search alarms">
           </div>
         </div>
       </div>
@@ -150,7 +149,10 @@
       <transition-group name="fade" tag="tbody">
         <template v-for="item in localAvailableAlarms" :key="`${item.id}`" >
           <tr @click="!readonly ? emit('edit', item.id) : toggleSensorsData(item.id)"
-            class="cursor-pointer border-b border-line hover:bg-panel-strong"
+            @keydown.enter.self.prevent="!readonly ? emit('edit', item.id) : toggleSensorsData(item.id)"
+            @keydown.space.self.prevent="!readonly ? emit('edit', item.id) : toggleSensorsData(item.id)"
+            tabindex="0" :aria-expanded="readonly ? showSensor === item.id : undefined"
+            class="cursor-pointer border-b border-line hover:bg-panel-strong focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
             :class="{'!bg-crit-soft hover:!brightness-95': item.status?.state}">
             <th scope="row" class="px-4 py-3 font-mono font-medium text-ink">{{ item.id }}</th>
             <td class="px-4 py-3 font-medium text-ink" v-html="searcHighlight(item.name)"></td>

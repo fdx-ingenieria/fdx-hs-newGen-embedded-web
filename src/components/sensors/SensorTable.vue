@@ -104,12 +104,11 @@
     <div v-if="toolbar && availableSensors.length" class="flex flex-col md:flex-row items-center justify-between space-y-3 md:space-y-0 md:space-x-4 p-4">
       <div class="w-full md:w-1/2">
         <div class="flex items-center">
-          <label for="simple-search" class="sr-only">Search</label>
           <div class="relative w-full">
             <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-              <SearchIcon class="w-5 h-5 text-ink-faint" />
+              <SearchIcon class="w-5 h-5 text-ink-faint" aria-hidden="true" />
             </div>
-            <input v-model="searchText" type="text" class="input pl-10" placeholder="Search">
+            <input v-model="searchText" type="search" class="input pl-10" placeholder="Search" aria-label="Search sensors">
           </div>
         </div>
       </div>
