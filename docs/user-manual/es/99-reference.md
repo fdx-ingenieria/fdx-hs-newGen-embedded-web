@@ -45,7 +45,7 @@ Un tag que no se leyó en la última ventana de descubrimiento muestra **Not rea
 |---------|-------|
 | La página no carga | Su dispositivo está conectado a la red `fdx-hs-<serial>` y abrió `http://192.168.10.1`. El punto de acceso Wi-Fi puede haberse apagado: mantenga presionado el botón Wi-Fi hasta que se encienda el LED azul **WIFI**. |
 | Ícono de conexión rojo en la barra superior | Se perdió la conexión. La página reintenta por sí sola. Si no se recupera, verifique la conexión Wi-Fi. |
-| **x2** o **x4** junto a la temperatura de la placa | El lector está caliente y el equipo lo frena para enfriarlo. Las mediciones y las alarmas llegan 2 o 4 veces menos seguido. Verifique que el equipo esté a la sombra y ventilado. |
+| **Reader hot: measuring every ... instead of ...** | El lector está caliente y el equipo lo frena para enfriarlo. Las mediciones y las alarmas llegan 2 o 4 veces menos seguido. Verifique que el equipo esté a la sombra y ventilado. |
 | Banner rojo del lector RFID en todas las vistas | El lector RFID o sus antenas no funcionan: revise los cables de antena. El equipo reintenta automáticamente. |
 | Un sensor muestra **Out of service** | El tag no se leyó. Verifique que esté orientado hacia una antena y que nada metálico lo cubra. |
 | Relé System en **Fault** | Lea el motivo debajo del relé en [Overview](components/overview.md#relay-panel). |

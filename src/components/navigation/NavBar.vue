@@ -11,11 +11,11 @@
   const HOME = import.meta.env.BASE_URL
   const goHome = () => window.location.assign(HOME)
 
-  // While the reader is throttled, the pill says by how much the rest between inventories grew.
-  const throttleFactor = computed(() => (globalStore.thermalLevel > 0 ? 2 ** globalStore.thermalLevel : 0))
-  const tempTitle = computed(() => throttleFactor.value
-    ? `Board temperature. The reader is hot: it rests x${throttleFactor.value} longer between reads to cool down.`
-    : 'Board temperature')
+  // 'N/A' until the first reader_temp event; accept numeric strings too.
+  const hasTemp = computed(() => globalStore.boardTemp !== '' && Number.isFinite(Number(globalStore.boardTemp)))
+  const tempText = computed(() => (hasTemp.value ? String(globalStore.boardTemp) : '–'))
+  // The number takes the throttle color; the banner under the top bar explains it.
+  const tempClass = computed(() => (globalStore.thermalLevel > 1 ? 'text-crit' : globalStore.thermalLevel > 0 ? 'text-warn' : 'text-ink'))
 </script>
 
 <template>
@@ -38,12 +38,11 @@
       <div class="flex shrink-0 items-center gap-1.5 xs:gap-2 sm:gap-3 print:hidden">
         <!-- Always visible: on narrow phones the logo shrinks instead of hiding the reader temperature. -->
         <div class="inline-flex items-center gap-1 rounded-lg border border-line bg-panel-soft px-2 py-1 xs:gap-1.5 xs:px-2.5"
-          :title="tempTitle" data-test="board-temp">
-          <ThermometerIcon class="h-4 w-4 text-ink-faint xs:h-5 xs:w-5" />
-          <span class="font-mono text-sm font-semibold text-ink">{{ globalStore.boardTemp }}</span>
-          <small class="text-ink-faint">°C</small>
-          <small v-if="throttleFactor" class="font-mono font-semibold"
-            :class="globalStore.thermalLevel > 1 ? 'text-crit' : 'text-warn'" data-test="thermal-throttle">x{{ throttleFactor }}</small>
+          title="Reader temperature" data-test="board-temp">
+          <ThermometerIcon class="h-4 w-4 text-ink-faint xs:h-5 xs:w-5" aria-hidden="true" />
+          <span class="sr-only">Reader temperature</span>
+          <span class="font-mono text-sm font-semibold" :class="tempClass">{{ tempText }}</span>
+          <small v-if="hasTemp" class="text-ink-faint">°C</small>
         </div>
         <ModeIndicator />
         <ThemeToggle />

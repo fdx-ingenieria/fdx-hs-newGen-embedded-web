@@ -13,6 +13,21 @@
 
   // The Installation view shows its own status; every other view gets the banner.
   const showInstallBanner = computed(() => globalStore.getInstallActive && route.name !== 'Installation')
+
+  // Thermal throttle: the measure period from the backend already includes the factor.
+  const throttleFactor = computed(() => (globalStore.thermalLevel > 0 ? 2 ** globalStore.thermalLevel : 0))
+  const fmtPeriod = (sec: number): string => {
+    const s = Math.round(sec)
+    if (s < 60) return `${s} s`
+    return s % 60 ? `${Math.floor(s / 60)} min ${s % 60} s` : `${s / 60} min`
+  }
+  const throttleText = computed(() => {
+    const period = globalStore.getMeasurePeriodS
+    const temp = typeof globalStore.boardTemp === 'number' ? ` (${globalStore.boardTemp} °C)` : ''
+    return period
+      ? `Reader hot${temp}: measuring every ${fmtPeriod(period)} instead of ${fmtPeriod(period / throttleFactor.value)} to cool down.`
+      : `Reader hot${temp}: measuring ${throttleFactor.value} times less often to cool down.`
+  })
   async function stopInstall(): Promise<void> {
     try { await globalStore.stopInstallMode() } catch { /* apiFetch already showed the error */ }
   }
@@ -43,6 +58,12 @@
           {{ globalStore.readerFaultMessage }}
           Detection retries automatically.
         </div>
+      </div>
+      <div v-if="throttleFactor" role="status" data-test="thermal-throttle"
+        class="mb-4 flex items-start gap-3 rounded-lg border px-4 py-3 text-sm text-ink"
+        :class="globalStore.thermalLevel > 1 ? 'border-crit/40 bg-crit-soft' : 'border-warn/40 bg-warn-soft'">
+        <AlertIcon class="mt-0.5 h-4 w-4 shrink-0" :class="globalStore.thermalLevel > 1 ? 'text-crit' : 'text-warn'" aria-hidden="true" />
+        <span>{{ throttleText }}</span>
       </div>
       <div v-if="showInstallBanner" role="status"
         class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-warn/40 bg-warn-soft px-4 py-3 text-sm text-ink">

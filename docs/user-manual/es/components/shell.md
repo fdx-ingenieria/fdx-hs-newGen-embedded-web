@@ -17,7 +17,7 @@ De izquierda a derecha:
 |---------|-------------|
 | Botón de menú | Abre y cierra el menú lateral. |
 | Logo FDX | Recarga la aplicación y vuelve a la vista **Overview**. |
-| Temperatura de la placa | Temperatura interna del HS, en °C. Cuando el lector se calienta aparece a su lado un **x2** ámbar (desde 65 °C) o un **x4** rojo (desde 75 °C): el equipo deja descansar al lector ese tanto más entre lecturas para enfriarlo, así que las mediciones llegan con menos frecuencia. Vuelve a la normalidad solo 5 °C por debajo de cada umbral. |
+| Temperatura del lector | Temperatura del chip del lector RFID, en °C (**–** hasta que llega el primer valor). Cuando el lector se calienta el número pasa a ámbar (desde 65 °C) o a rojo (desde 75 °C), y un aviso arriba de todas las vistas indica cada cuánto mide ahora el equipo, por ejemplo **Reader hot (70 °C): measuring every 4 min instead of 2 to cool down.** El equipo deja descansar al lector 2 o 4 veces más entre lecturas, así que las mediciones y las alarmas llegan con menos frecuencia. Vuelve a la normalidad solo 5 °C por debajo de cada umbral. |
 | Indicador de conexión | Verde: la página está recibiendo datos en tiempo real. Rojo: se perdió la conexión; la página reintenta automáticamente. |
 | Indicador de modo | El modo de operación actual del equipo (ver más abajo). Pase el cursor sobre él para leer su nombre. |
 | Botón de tema | Alterna entre el tema claro y el tema oscuro (ver [Tema claro y tema oscuro](../00-introduction.md#light-and-dark-theme)). Su navegador recuerda la elección. |
