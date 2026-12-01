@@ -21,7 +21,9 @@ real; no es necesario recargar la página.
 
 Un sensor que deja de informar conserva su última temperatura real en **Lowest temp** y
 **Highest temp**, de modo que un sensor sobrecalentado que pierde la señal no desaparece del
-resumen. Los sensores que nunca informaron un valor no se contabilizan.
+resumen. En ese caso la tarjeta muestra **Last read N min ago** en ámbar, para indicar que el valor
+no es actual. Los sensores que nunca informaron un valor no se contabilizan; mientras ninguno lo
+haga, las tarjetas muestran **No readings yet**.
 
 ## Panel de relés {#relay-panel}
 

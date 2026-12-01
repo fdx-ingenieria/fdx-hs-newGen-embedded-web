@@ -1,9 +1,10 @@
 <script setup lang="ts">
-  import { ISensor, LabelType } from '@/commons';
+  import { ISensor, LabelType, SensorQuality } from '@/commons';
   import AlarmsTable from '@/components/alarms/AlarmsTable.vue';
   import RelayPanel from '@/components/relays/RelayPanel.vue';
   import {
     AlarmIcon,
+    AlertIcon,
     LoadingIcon,
     PlayIcon,
     SensorIcon,
@@ -16,6 +17,7 @@
   } from '@/components/icons';
   import SensorTable from '@/components/sensors/SensorTable.vue';
   import SensorMap from '@/components/sensors/SensorMap.vue';
+  import SensorAge from '@/components/sensors/SensorAge.vue';
   import { useGlobalStore } from '@/stores/global';
   import { storeToRefs } from 'pinia';
   import { computed, onMounted, onUnmounted, ref } from 'vue'
@@ -109,10 +111,26 @@
   // Where a sensor is installed, with a dash for an unlabeled slot.
   const labelOrDash = (type: LabelType, index: number | undefined): string =>
     (index && globalStore.getAvailableLabels[type]?.[index]) || '–'
-  const placeOf = (s: ISensor) => ({
-    equipment: labelOrDash(LabelType.EQUIPMENT, s.config.equipment),
-    spot: `${labelOrDash(LabelType.LOCATION, s.config.location)} · ${labelOrDash(LabelType.POSITION, s.config.position)}`,
-  })
+
+  // Full class strings so Tailwind's JIT picks them up.
+  const tempCards = computed(() => [
+    { key: 'min', title: 'Lowest temp', icon: ThermometerLowIcon, box: 'bg-info-soft text-info', text: 'text-info', sensor: temperatures.value.min },
+    { key: 'max', title: 'Highest temp', icon: ThermometerHighIcon, box: 'bg-crit-soft text-crit', text: 'text-crit', sensor: temperatures.value.max },
+  ].map(c => {
+    const s = c.sensor
+    if (!s) return { ...c, sensor: undefined, equipment: '', spot: '', temp: '', stale: false }
+    const equipment = labelOrDash(LabelType.EQUIPMENT, s.config.equipment)
+    const spot = `${labelOrDash(LabelType.LOCATION, s.config.location)} · ${labelOrDash(LabelType.POSITION, s.config.position)}`
+    return {
+      ...c,
+      sensor: s,
+      equipment,
+      spot,
+      temp: s.data!.temp.toFixed(1),
+      // Out of service: the card keeps its last valid temperature, so flag it as old.
+      stale: s.data!.quality === SensorQuality.OUT_OF_SERVICE,
+    }
+  }))
 
   const alarmed = computed(() => {
     let alarms = new Map()
@@ -186,49 +204,35 @@
         </div>
       </div>
 
-      <!-- Lowest temp -->
-      <div class="card flex items-center gap-4 p-4 max-sm:gap-2 max-sm:p-3">
-        <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl max-sm:hidden bg-info-soft text-info">
-          <ThermometerLowIcon class="h-8 w-8" />
+      <!-- Lowest / highest temp -->
+      <div v-for="c in tempCards" :key="c.key" class="card flex items-center gap-4 p-4 max-sm:gap-2 max-sm:p-3">
+        <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl max-sm:hidden" :class="c.box">
+          <component :is="c.icon" class="h-8 w-8" />
         </div>
-        <LoadingIcon v-if="!temperatures.min" class="mx-auto h-7 w-7 animate-spin fill-transparent text-brand" />
+        <LoadingIcon v-if="loading" class="mx-auto h-7 w-7 animate-spin fill-transparent text-brand" />
         <div v-else class="min-w-0 flex-1">
-          <h3 class="field-label mb-0">Lowest temp</h3>
-          <p class="flex items-baseline gap-1">
-            <span class="font-mono text-3xl max-sm:text-2xl font-bold leading-none text-info">{{ temperatures.min.data!.temp.toFixed(1) }}</span>
-            <span class="text-sm font-semibold text-ink-faint">°C</span>
-          </p>
-          <dl class="mt-1.5 min-w-0 space-y-0.5 text-xs leading-tight" :title="`${temperatures.min.EPC}: ${placeOf(temperatures.min).equipment} / ${placeOf(temperatures.min).spot}`">
-            <dt class="sr-only">Sensor</dt>
-            <dd class="truncate font-mono text-ink-faint">{{ temperatures.min.EPC }}</dd>
-            <dt class="sr-only">Equipment</dt>
-            <dd class="truncate font-semibold text-ink-soft">{{ placeOf(temperatures.min).equipment }}</dd>
-            <dt class="sr-only">Location and position</dt>
-            <dd class="truncate text-ink-soft">{{ placeOf(temperatures.min).spot }}</dd>
-          </dl>
-        </div>
-      </div>
-
-      <!-- Highest temp -->
-      <div class="card flex items-center gap-4 p-4 max-sm:gap-2 max-sm:p-3">
-        <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl max-sm:hidden bg-crit-soft text-crit">
-          <ThermometerHighIcon class="h-8 w-8" />
-        </div>
-        <LoadingIcon v-if="!temperatures.max" class="mx-auto h-7 w-7 animate-spin fill-transparent text-brand" />
-        <div v-else class="min-w-0 flex-1">
-          <h3 class="field-label mb-0">Highest temp</h3>
-          <p class="flex items-baseline gap-1">
-            <span class="font-mono text-3xl max-sm:text-2xl font-bold leading-none text-crit">{{ temperatures.max.data!.temp.toFixed(1) }}</span>
-            <span class="text-sm font-semibold text-ink-faint">°C</span>
-          </p>
-          <dl class="mt-1.5 min-w-0 space-y-0.5 text-xs leading-tight" :title="`${temperatures.max.EPC}: ${placeOf(temperatures.max).equipment} / ${placeOf(temperatures.max).spot}`">
-            <dt class="sr-only">Sensor</dt>
-            <dd class="truncate font-mono text-ink-faint">{{ temperatures.max.EPC }}</dd>
-            <dt class="sr-only">Equipment</dt>
-            <dd class="truncate font-semibold text-ink-soft">{{ placeOf(temperatures.max).equipment }}</dd>
-            <dt class="sr-only">Location and position</dt>
-            <dd class="truncate text-ink-soft">{{ placeOf(temperatures.max).spot }}</dd>
-          </dl>
+          <h3 class="field-label mb-0">{{ c.title }}</h3>
+          <template v-if="c.sensor">
+            <p class="flex items-baseline gap-1">
+              <span class="font-mono text-3xl max-sm:text-2xl font-bold leading-none" :class="c.text">{{ c.temp }}</span>
+              <span class="text-sm font-semibold text-ink-faint">°C</span>
+              <span class="ml-auto min-w-0 self-center truncate rounded border border-line px-1.5 font-mono text-[11px] text-ink-soft"
+                :title="`Sensor ${c.sensor.EPC} (ID ${c.sensor.id})`">{{ c.sensor.EPC }}</span>
+            </p>
+            <!-- One line where the card is wide; equipment and location · position stacked on phones. -->
+            <p class="mt-1.5 min-w-0 text-xs leading-tight text-ink-soft sm:truncate" :title="`${c.equipment} · ${c.spot}`">
+              <span class="block truncate font-semibold sm:inline">{{ c.equipment }}</span><span class="hidden text-ink-faint sm:inline"> · </span><span class="block truncate sm:inline">{{ c.spot }}</span>
+            </p>
+            <p v-if="c.stale" class="mt-1 flex min-w-0 items-center gap-1 text-xs font-semibold text-warn"
+              title="This sensor is out of service: the card shows its last valid temperature">
+              <AlertIcon class="h-3.5 w-3.5 shrink-0" />
+              <span class="truncate">Last read <SensorAge :timestamp="c.sensor.data!.timestamp" humanize suffix=" ago" /></span>
+            </p>
+          </template>
+          <template v-else>
+            <p class="font-mono text-3xl max-sm:text-2xl font-bold leading-none text-ink-faint">–</p>
+            <p class="mt-1.5 text-xs text-ink-faint">No readings yet</p>
+          </template>
         </div>
       </div>
     </div>

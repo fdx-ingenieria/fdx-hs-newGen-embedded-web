@@ -21,7 +21,9 @@ the page.
 
 A sensor that stops reporting keeps its last real temperature in **Lowest temp** and
 **Highest temp**, so an overheating sensor that loses signal does not disappear from the summary.
-Sensors that never reported a value are not counted.
+The card then shows **Last read N min ago** in amber, so you know the value is not current.
+Sensors that never reported a value are not counted; until one does, the cards show **No readings
+yet**.
 
 ## Relay panel
 
