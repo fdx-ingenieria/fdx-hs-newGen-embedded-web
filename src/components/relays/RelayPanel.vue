@@ -22,6 +22,12 @@
     idle: 'border-[1.5px] border-idle/70',
     unknown: 'border-[1.5px] border-dashed border-idle/50',
   }
+  const EDGE: Record<Tone, string> = {
+    alert: 'bg-crit',
+    ok: 'bg-ok',
+    idle: 'bg-transparent',
+    unknown: 'bg-transparent',
+  }
   const STATE_TEXT: Record<Tone, string> = {
     alert: 'text-crit',
     ok: 'text-ok',
@@ -50,6 +56,9 @@
 
   const alarmsOn = (relay: number): number =>
     getConfiguredAlarms.value.filter(a => a.relay_flag === relay && a.fields.length).length
+  // Names of the triggered alarms behind a relay, so an energized relay says why.
+  const activeAlarmNames = (relay: number): string[] =>
+    getConfiguredAlarms.value.filter(a => a.relay_flag === relay && a.status?.state).map(a => a.name || `Alarm ${a.id}`)
 
   // Why the system relay dropped, checked in the order the operator should fix it.
   const systemFaultReason = computed((): string => {
@@ -67,6 +76,7 @@
   const alarmRelay = (key: RelayKey, index: number) => {
     const r = getRelays.value[key]
     const n = alarmsOn(index)
+    const active = activeAlarmNames(index)
     const tone: Tone = r.state === 'on' ? 'alert' : r.state === 'off' ? 'idle' : 'unknown'
     return {
       key,
@@ -75,7 +85,7 @@
       tone,
       state: r.state === 'on' ? 'On' : r.state === 'off' ? 'Off' : 'Waiting',
       contactLine: contactLine(key, r),
-      detail: n ? `${n} alarm${n > 1 ? 's' : ''}` : 'No alarms',
+      detail: tone === 'alert' && active.length ? active.join(', ') : n ? `${n} alarm${n > 1 ? 's' : ''}` : 'No alarms',
       hint: n ? `Turns on while any of its ${n} alarm${n > 1 ? 's' : ''} is active` : 'No alarm drives this relay',
     }
   }
@@ -101,23 +111,28 @@
 </script>
 
 <template>
-  <section class="card mb-4" aria-label="Relays">
+  <section class="card mb-4 overflow-hidden" aria-label="Relays">
     <ul class="grid grid-cols-3 divide-x divide-line">
-      <li v-for="item in items" :key="item.key" :title="item.hint" class="min-w-0 px-4 py-3 max-sm:px-2.5">
-        <h3 class="field-label mb-1 flex items-baseline gap-1.5">
+      <li v-for="item in items" :key="item.key" :title="item.hint"
+        class="relative min-w-0 px-4 py-3 transition-colors motion-reduce:transition-none max-sm:px-2.5"
+        :class="item.tone === 'alert' ? 'bg-crit-soft' : ''">
+        <!-- Top edge in the state color: readable at a glance from across the room. -->
+        <span class="absolute inset-x-0 top-0 h-0.5" :class="EDGE[item.tone]" aria-hidden="true"></span>
+        <h3 class="field-label mb-1.5 flex items-center gap-1.5">
           <span class="truncate">{{ item.name }}</span>
-          <abbr class="font-mono font-normal normal-case tracking-normal text-ink-faint/80 no-underline"
+          <abbr class="ml-auto shrink-0 rounded border border-line px-1 font-mono text-[10px] font-normal normal-case tracking-normal text-ink-faint no-underline"
             :title="CONTACT_NAME[item.contact]">{{ item.contact }}</abbr>
         </h3>
         <p class="flex items-center gap-2">
-          <span class="h-2.5 w-2.5 shrink-0 rounded-full transition-colors motion-reduce:transition-none"
+          <span class="h-3 w-3 shrink-0 rounded-full transition-colors motion-reduce:transition-none"
             :class="LAMP[item.tone]" aria-hidden="true"></span>
-          <span class="text-sm font-semibold" :class="STATE_TEXT[item.tone]">{{ item.state }}</span>
+          <span class="text-base font-semibold leading-tight max-sm:text-sm" :class="STATE_TEXT[item.tone]">{{ item.state }}</span>
         </p>
-        <p class="truncate text-xs text-ink-soft first-letter:uppercase">
+        <p class="mt-1 truncate text-xs text-ink-soft first-letter:uppercase">
           <span v-if="item.tone !== 'unknown'" class="max-md:hidden">Contact </span>{{ item.contactLine }}
         </p>
-        <p class="truncate text-xs" :class="item.tone === 'alert' && item.key === 'system' ? 'text-crit' : 'text-ink-faint'">{{ item.detail }}</p>
+        <p class="truncate text-xs" :title="item.detail"
+          :class="item.tone === 'alert' ? 'font-semibold text-crit' : 'text-ink-faint'">{{ item.detail }}</p>
       </li>
     </ul>
   </section>

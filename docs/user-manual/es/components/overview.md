@@ -27,7 +27,8 @@ haga, las tarjetas muestran **No readings yet**.
 
 ## Panel de relés {#relay-panel}
 
-El HS dispone de tres relés de salida. El panel muestra cada uno con una lámpara de estado:
+El HS dispone de tres relés de salida. El panel muestra cada uno con una lámpara de estado; un
+relé en alarma o en falla se muestra con fondo rojo:
 
 | Relé | Contacto | Comportamiento |
 |-------|---------|----------|
@@ -39,7 +40,8 @@ Debajo de cada relé se puede leer:
 
 - el estado físico del contacto y cuánto tiempo lleva en ese estado, por ejemplo
   **Contact closed for 12 min**;
-- para los relés 1 y 2, cuántas alarmas lo accionan (**2 alarms**, **No alarms**);
+- para los relés 1 y 2, cuántas alarmas lo accionan (**2 alarms**, **No alarms**) o, mientras
+  está en **On**, los nombres de las alarmas que lo activaron;
 - para el relé System en **Fault**, el motivo, en el orden en que debe verificarlo:
 
 | Motivo | Significado |

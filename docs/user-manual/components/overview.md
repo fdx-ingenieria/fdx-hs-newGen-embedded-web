@@ -27,7 +27,8 @@ yet**.
 
 ## Relay panel
 
-The HS has three output relays. The panel shows each one with a status lamp:
+The HS has three output relays. The panel shows each one with a status lamp; a relay in alarm or
+in fault gets a red background:
 
 | Relay | Contact | Behavior |
 |-------|---------|----------|
@@ -38,7 +39,8 @@ The HS has three output relays. The panel shows each one with a status lamp:
 Under each relay you can read:
 
 - the physical contact state and how long it has held, for example **Contact closed for 12 min**;
-- for Relays 1 and 2, how many alarms drive it (**2 alarms**, **No alarms**);
+- for Relays 1 and 2, how many alarms drive it (**2 alarms**, **No alarms**) or, while it is
+  **On**, the names of the alarms that turned it on;
 - for the System relay in **Fault**, the reason, in the order you should check it:
 
 | Reason | Meaning |
