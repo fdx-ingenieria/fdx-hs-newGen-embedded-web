@@ -86,6 +86,24 @@
       .finally(() => lockingAntenna.value = 0)
   }
 
+  const TABS = [
+    { id: 'sensors', label: 'Sensors' },
+    { id: 'alarms', label: 'Alarms' },
+  ]
+  // Arrow keys, Home and End move between tabs (WAI-ARIA tabs pattern, automatic activation).
+  const onTabKey = (e: KeyboardEvent, i: number) => {
+    const last = TABS.length - 1
+    const next = e.key === 'ArrowRight' ? (i === last ? 0 : i + 1)
+      : e.key === 'ArrowLeft' ? (i === 0 ? last : i - 1)
+      : e.key === 'Home' ? 0
+      : e.key === 'End' ? last
+      : -1
+    if (next < 0) return
+    e.preventDefault()
+    activeTab.value = TABS[next].id
+    document.getElementById(`tab-${TABS[next].id}`)?.focus()
+  }
+
   const getTabClass = (type: string): string => {
     if (type === activeTab.value) {
       return 'border-brand text-brand active'
@@ -303,20 +321,13 @@
 
     <div class="card mb-4 overflow-hidden">
       <div class="flex items-center justify-between gap-2 border-b border-line pr-3 text-sm font-semibold text-ink-faint">
-        <ul class="flex flex-wrap px-2 -mb-px" role="tablist">
-          <li class="mr-2">
-            <button type="button" role="tab" :aria-selected="activeTab === 'sensors'"
-              class="inline-block cursor-pointer rounded-t-lg border-b-2 px-4 py-3"
-              :class="getTabClass('sensors')"
-              @click="activeTab = 'sensors'">Sensors</button>
-          </li>
-          <li class="mr-2">
-            <button type="button" role="tab" :aria-selected="activeTab === 'alarms'"
-              class="inline-block cursor-pointer rounded-t-lg border-b-2 px-4 py-3"
-              :class="getTabClass('alarms')"
-              @click="activeTab = 'alarms'">Alarms</button>
-          </li>
-        </ul>
+        <div class="flex flex-wrap px-2 -mb-px" role="tablist" aria-label="Overview tables">
+          <button v-for="(t, i) in TABS" :key="t.id" :id="`tab-${t.id}`" type="button" role="tab"
+            :aria-selected="activeTab === t.id" :aria-controls="`panel-${t.id}`" :tabindex="activeTab === t.id ? 0 : -1"
+            class="mr-2 inline-block cursor-pointer rounded-t-lg border-b-2 px-4 py-3 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+            :class="getTabClass(t.id)"
+            @click="activeTab = t.id" @keydown="onTabKey($event, i)">{{ t.label }}</button>
+        </div>
         <div v-if="activeTab === 'sensors'" class="flex gap-0.5 rounded-lg border border-line bg-panel-soft p-0.5" role="group" aria-label="Sensor view">
           <button v-for="v in VIEWS" :key="v.id" type="button" :aria-pressed="sensorView === v.id" :title="`${v.label} view`"
             class="flex h-8 w-8 items-center justify-center rounded-md [@media(pointer:coarse)]:h-10 [@media(pointer:coarse)]:w-10"
@@ -327,11 +338,15 @@
           </button>
         </div>
       </div>
-      <AlarmsTable v-show="activeTab === 'alarms'" :availableAlarms="getConfiguredAlarms" :readonly="true" :max="20" />
-      <SensorMap v-if="sensorView === 'map'" v-show="activeTab === 'sensors'" :sensors="getConfiguredSensors"
-        empty-text="No sensors configured yet. Set them up in Configuration, Sensors." />
-      <SensorTable v-else v-show="activeTab === 'sensors'" :availableSensors="getConfiguredSensors" :readonly="true" :showlabels="true" :max="50"
-        empty-text="No sensors configured yet. Set them up in Configuration, Sensors." />
+      <div id="panel-sensors" role="tabpanel" aria-labelledby="tab-sensors" v-show="activeTab === 'sensors'">
+        <SensorMap v-if="sensorView === 'map'" :sensors="getConfiguredSensors"
+          empty-text="No sensors configured yet. Set them up in Configuration, Sensors." />
+        <SensorTable v-else :availableSensors="getConfiguredSensors" :readonly="true" :showlabels="true" :max="50"
+          empty-text="No sensors configured yet. Set them up in Configuration, Sensors." />
+      </div>
+      <div id="panel-alarms" role="tabpanel" aria-labelledby="tab-alarms" v-show="activeTab === 'alarms'">
+        <AlarmsTable :availableAlarms="getConfiguredAlarms" :readonly="true" :max="20" />
+      </div>
     </div>
   </div>
 </template>
