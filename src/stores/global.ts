@@ -103,6 +103,8 @@ export const useGlobalStore = defineStore('global', () => {
   // fault below so an older backend, which never sends the field, cannot raise an
   // alarm it has no way to describe.
   const readerStatusSeen: Ref<boolean> = ref(false)
+  // Thermal throttle: 0 normal, 1 reader rest x2, 2 x4 (absent on older backends).
+  const thermalLevel: Ref<number> = ref(0)
 
   // Mirrors the firmware's front-panel LED predicate exactly: the unit is faulted
   // whenever it is not the case that the reader answers AND has an antenna. Note
@@ -332,6 +334,7 @@ export const useGlobalStore = defineStore('global', () => {
         readerStatusSeen.value = true
       }
       readerConnected.value = data.connected === true
+      thermalLevel.value = data.thermal_level ?? 0
       connected.value = true
     })
   }
@@ -995,6 +998,7 @@ export const useGlobalStore = defineStore('global', () => {
     boardTemp,
     antCount,
     readerConnected,
+    thermalLevel,
     readerFault,
     readerFaultMessage,
     showSideBar,

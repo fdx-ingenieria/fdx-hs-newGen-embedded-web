@@ -45,6 +45,7 @@ A tag that was not read in the last discovery window shows **Not read**.
 |---------|-------|
 | The page does not load | Your device is connected to the `fdx-hs-<serial>` network and you opened `http://192.168.10.1`. The access point may have turned off: hold the Wi-Fi button until the blue **WIFI** LED turns on. |
 | Red connection icon in the top bar | The connection was lost. The page retries on its own. If it does not recover, check the Wi-Fi connection. |
+| **x2** or **x4** next to the board temperature | The reader is hot and the unit slows it down to cool it. Measurements and alarms arrive 2 or 4 times less often. Check that the unit is shaded and ventilated. |
 | Red reader banner on every view | The reader or its antennas do not work: check the antenna cables. The unit retries automatically. |
 | A sensor shows **Out of service** | The tag was not read. Check that it faces an antenna and that nothing metallic covers it. |
 | System relay in **Fault** | Read the reason under the relay in the [Overview](components/overview.md#relay-panel). |

@@ -17,7 +17,7 @@ From left to right:
 |---------|-------------|
 | Menu button | Opens and closes the side menu. |
 | FDX logo | Reloads the application and returns to the **Overview**. |
-| Board temperature | Internal temperature of the HS, in °C. |
+| Board temperature | Internal temperature of the HS, in °C. When the reader gets hot, an amber **x2** (from 65 °C) or a red **x4** (from 75 °C) appears next to it: the unit rests the reader that much longer between reads to cool it down, so measurements arrive less often. It goes back to normal by itself 5 °C below each threshold. |
 | Connection indicator | Green: the page is receiving live data. Red: the connection was lost; the page keeps retrying on its own. |
 | Mode indicator | The current operating mode of the unit (see below). Hover it to read its name. |
 | Theme button | Switches between the light and the dark theme (see [Light and dark theme](../00-introduction.md#light-and-dark-theme)). The choice is remembered by your browser. |
