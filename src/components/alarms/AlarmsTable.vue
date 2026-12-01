@@ -132,7 +132,7 @@
             <span class="block truncate text-sm text-ink-faint" :title="fieldsText(item)">{{ fieldsText(item) }}</span>
           </button>
           <div v-if="readonly && showSensor === item.id" class="border-t border-line bg-panel">
-            <SensorTable :availableSensors="item._sensors" :readonly="true" :showfooter="false" :stacked="true" />
+            <SensorTable :availableSensors="item._sensors" :readonly="true" :showfooter="false" :toolbar="false" :stacked="true" />
           </div>
         </li>
       </ul>
@@ -194,7 +194,7 @@
           <tr v-show="showSensor === item.id">
             <td class="w-1 bg-brand text-center text-white"><div class="-rotate-90 text-xs font-semibold uppercase tracking-wider">Sensors</div></td>
             <td colspan="100%" class="bg-panel-soft">
-              <SensorTable :availableSensors="item._sensors" :readonly="true" :showfooter="false" />
+              <SensorTable :availableSensors="item._sensors" :readonly="true" :showfooter="false" :toolbar="false" />
             </td>
           </tr>
         </template>

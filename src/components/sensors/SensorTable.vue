@@ -35,6 +35,11 @@
       type: Boolean,
       default: true
     },
+    // Search box and next reading countdown; off where the table is nested in another one.
+    toolbar: {
+      type: Boolean,
+      default: true
+    },
     showdata: {
       type: Boolean,
       default: true,
@@ -96,7 +101,7 @@
 
 <template>
   <div class="overflow-x-auto">
-    <div v-if="availableSensors.length" class="flex flex-col md:flex-row items-center justify-between space-y-3 md:space-y-0 md:space-x-4 p-4">
+    <div v-if="toolbar && availableSensors.length" class="flex flex-col md:flex-row items-center justify-between space-y-3 md:space-y-0 md:space-x-4 p-4">
       <div class="w-full md:w-1/2">
         <div class="flex items-center">
           <label for="simple-search" class="sr-only">Search</label>
