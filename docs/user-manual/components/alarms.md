@@ -19,8 +19,8 @@ Relay 2. The number next to the title shows the slots in use out of the total.
 | **Name** | Alarm name. |
 | **Function** | Alarm function (see below). **Non set** means the alarm is off. |
 | **Set point** | Threshold in °C. For hysteresis alarms: `off / on` thresholds. |
-| **Rele** | Relay driven by the alarm: **Non set**, **Rele 1** or **Rele 2**. |
-| **Ubication** | Equipment and location pairs watched by the alarm. |
+| **Relay** | Relay driven by the alarm: **No relay**, **Relay 1** or **Relay 2**. |
+| **Locations** | Equipment · location pairs watched by the alarm. |
 
 Triggered alarms are highlighted in red. Use **Search** to filter by name, function or relay.
 On phones the alarms in use are shown as cards, with their function, set point, relay and

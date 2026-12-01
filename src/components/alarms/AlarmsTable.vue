@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { PropType, computed, onMounted, ref, watch } from 'vue';
-  import { IAlarm, LabelType, AlarmType, ReleFlag, highlightMatch } from '@/commons';
+  import { IAlarm, LabelType, AlarmType, highlightMatch } from '@/commons';
   import { BellRingIcon, EditIcon, SearchIcon } from '@/components/icons';
   import { useGlobalStore } from '@/stores/global';
   import SensorTable from '../sensors/SensorTable.vue';
@@ -35,20 +35,7 @@
   const searchText = ref('')
   const showSensor = ref(-1)
 
-  const getFieldClass = (equipment: number | undefined): string => {
-    const classMap: Record<number, string> = {
-      0: 'bg-crit-soft text-crit',
-      1: 'bg-warn-soft text-warn',
-      2: 'bg-idle-soft text-ink-soft',
-      3: 'bg-info-soft text-info',
-      4: 'bg-ok-soft text-ok',
-      5: 'bg-accent-soft text-accent',
-    };
-
-    return equipment
-      ? classMap[equipment]
-      : '';
-  };
+  const relayName = (flag: number): string => (flag ? `Relay ${flag}` : 'No relay')
 
   watch(searchText, () => filter())
   watch(
@@ -67,7 +54,7 @@
         return !str
           || alarm.name.toUpperCase().includes(str)
           || AlarmType[alarm.alarm_type].toUpperCase().includes(str)
-          || ReleFlag[alarm.relay_flag].toUpperCase().includes(str)
+          || relayName(alarm.relay_flag).toUpperCase().includes(str)
       }
     )
   }
@@ -127,7 +114,7 @@
                 on <b class="font-mono font-semibold text-ink">{{ item.set_point }}</b> °C
               </span>
               <span v-else class="text-ink-faint"><b class="font-mono font-semibold text-ink">{{ item.set_point }}</b> °C</span>
-              <span class="ml-auto text-ink-soft">{{ item.relay_flag ? `Relay ${item.relay_flag}` : 'No relay' }}</span>
+              <span class="ml-auto text-ink-soft">{{ relayName(item.relay_flag) }}</span>
             </span>
             <span class="block truncate text-sm text-ink-faint" :title="fieldsText(item)">{{ fieldsText(item) }}</span>
           </button>
@@ -155,8 +142,8 @@
           <th scope="col" class="px-4 py-3">Name</th>
           <th scope="col" class="px-4 py-3">Function</th>
           <th scope="col" class="px-4 py-3">Set point</th>
-          <th scope="col" class="px-4 py-3 text-center">Rele</th>
-          <th scope="col" class="px-4 py-3 text-center">Ubication</th>
+          <th scope="col" class="px-4 py-3">Relay</th>
+          <th scope="col" class="px-4 py-3">Locations</th>
           <th v-if="!readonly" scope="col" class="px-4 py-3 hidden md:table-cell"><span class="sr-only">Actions</span></th>
         </tr>
       </thead>
@@ -172,13 +159,15 @@
               <span v-if="item.alarm_type === 4" :title="`Off below ${item.reset_point} °C, on above ${item.set_point} °C`">{{ item.reset_point }}<span class="text-ink-faint"> / </span>{{ item.set_point }}</span>
               <template v-else>{{ item.set_point }}</template>
             </td>
-            <td class="px-4 py-3" v-html="searcHighlight(ReleFlag[item.relay_flag])"></td>
-            <td class="px-4 py-3 flex flex-wrap gap-1 justify-center">
-              <span v-for="field in item.fields" class="rounded-full px-2.5 py-0.5 text-xs font-semibold"
-                :class="getFieldClass(field.equipment)">
-                {{ globalStore.getLabelName(LabelType.EQUIPMENT, field.equipment) }}/
-                {{ globalStore.getLabelName(LabelType.LOCATION, field.location) }}
-              </span>
+            <td class="px-4 py-3" v-html="searcHighlight(relayName(item.relay_flag))"></td>
+            <td class="px-4 py-3">
+              <div class="flex flex-wrap gap-1">
+                <span v-for="(field, fi) in item.fields" :key="fi"
+                  class="rounded-full bg-panel-soft px-2.5 py-0.5 text-xs text-ink-soft ring-1 ring-line">
+                  <span class="font-semibold">{{ globalStore.getLabelName(LabelType.EQUIPMENT, field.equipment) }}</span>
+                  <span class="text-ink-faint"> · </span>{{ globalStore.getLabelName(LabelType.LOCATION, field.location) }}
+                </span>
+              </div>
             </td>
             <td v-if="!readonly" class="px-4 py-3 text-center hidden md:table-cell">
                 <button type="button"

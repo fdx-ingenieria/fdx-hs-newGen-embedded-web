@@ -19,8 +19,8 @@ Relé 1 o el Relé 2. El número junto al título muestra los slots en uso sobre
 | **Name** | Nombre de la alarma. |
 | **Function** | Función de la alarma (ver más abajo). **Non set** significa que la alarma está desactivada. |
 | **Set point** | Umbral en °C. Para alarmas de histéresis: umbrales `off / on`. |
-| **Rele** | Relé accionado por la alarma: **Non set**, **Rele 1** o **Rele 2**. |
-| **Ubication** | Pares de equipo y ubicación vigilados por la alarma. |
+| **Relay** | Relé accionado por la alarma: **No relay**, **Relay 1** o **Relay 2**. |
+| **Locations** | Pares equipo · ubicación vigilados por la alarma. |
 
 Las alarmas disparadas se resaltan en rojo. Use **Search** para filtrar por nombre, función o relé.
 En los teléfonos, las alarmas en uso se muestran como tarjetas, con su función, punto de consigna,
