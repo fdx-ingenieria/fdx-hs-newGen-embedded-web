@@ -3,6 +3,10 @@
   import { AlertIcon, BellRingIcon, PlusIcon, RemoveIcon, SensorIcon } from '@/components/icons';
   import { PropType, computed } from 'vue';
 
+  const MAX_LENGTH = 20
+  // The character counter shows up only near the limit.
+  const COUNTER_FROM = 15
+
   const props = defineProps({
     availableLabels: {
       type: Array<string>,
@@ -58,7 +62,10 @@
 </script>
 
 <template>
-  <ul class="divide-y divide-line">
+  <p v-if="!slots" class="px-4 py-6 text-center text-sm text-ink-faint">
+    No {{ labelType }} names yet. Add the first slot below.
+  </p>
+  <ul v-else class="divide-y divide-line">
     <template v-for="(item, index) in availableLabels" :key="index">
       <li v-if="index !== 0" class="px-4 py-2 max-sm:px-3">
         <div class="flex items-center gap-3 max-sm:gap-2">
@@ -68,14 +75,18 @@
               :class="[
                 { '!border-crit ring-1 ring-crit/40': duplicates.has(item) },
                 { '!border-warn': !item && inUse(index) },
+                item.length >= COUNTER_FROM ? 'pr-12' : '',
               ]"
               type="text"
-              maxlength="20"
+              :maxlength="MAX_LENGTH"
               :aria-label="`${labelType} slot ${index}`"
               :aria-invalid="duplicates.has(item)"
               @input="(e) => change(e, index)"
               :value="item"
               placeholder="Unused">
+            <span v-if="item.length >= COUNTER_FROM" aria-live="polite"
+              class="pointer-events-none absolute inset-y-0 right-3 flex items-center font-mono text-[11px]"
+              :class="item.length >= MAX_LENGTH ? 'text-warn' : 'text-ink-faint'">{{ item.length }}/{{ MAX_LENGTH }}</span>
           </div>
           <!-- Fixed width so the inputs line up whether a slot is used or not. -->
           <span class="flex w-14 shrink-0 items-center justify-end gap-2 font-mono text-xs text-ink-soft"
@@ -104,8 +115,8 @@
       </li>
     </template>
   </ul>
-  <p v-if="duplicates.size" class="px-4 pt-2 text-sm text-crit">
-    The same name is used by more than one slot.
+  <p v-if="duplicates.size" class="px-4 pt-2 text-sm text-crit" role="alert">
+    Used by more than one slot: {{ [...duplicates].map(d => `"${d}"`).join(', ') }}.
   </p>
   <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
     <button type="button" class="btn-ghost !px-3 !py-1.5 [@media(pointer:coarse)]:!py-2.5" :disabled="full"

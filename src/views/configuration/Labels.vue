@@ -59,6 +59,12 @@
 
   const namedCount = (type: LabelType): number => availableLabels.value[type].filter((l, i) => i > 0 && !!l).length
 
+  // How a sensor's place reads with the first named slot of each list.
+  const preview = computed(() => TYPES.map(type => ({
+    type,
+    name: availableLabels.value[type].find((l, i) => i > 0 && !!l) ?? '',
+  })))
+
   const editLabel = (type: LabelType, index: number, value: string) => {
     availableLabels.value[type][index] = value
     hasUnsavedChanges.value = JSON.stringify(globalStore.getAvailableLabels) !== JSON.stringify(availableLabels.value)
@@ -170,10 +176,19 @@
   <section class="antialiased">
     <div class="mx-auto mb-6">
       <!-- Ctrl+Shift+double click (or long press) opens the hidden installation presets. -->
-      <p class="mb-4 select-none text-sm text-ink-soft [-webkit-touch-callout:none]"
+      <p class="mb-3 select-none text-sm text-ink-soft [-webkit-touch-callout:none]"
         v-on:dblclick.shift.ctrl="showPresets = !showPresets"
         v-long-press="() => showPresets = !showPresets">
         Names shown for each slot. Sensors and alarms store the slot number, so renaming a slot renames it everywhere.
+      </p>
+
+      <p class="mb-4 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-ink-faint" aria-label="Preview of a sensor's place">
+        <span class="mr-1">A sensor reads like</span>
+        <template v-for="(p, i) in preview" :key="p.type">
+          <span v-if="i" class="text-ink-faint" aria-hidden="true">·</span>
+          <span class="rounded-md px-2 py-0.5"
+            :class="p.name ? 'bg-panel-soft font-medium text-ink ring-1 ring-line' : 'border border-dashed border-line capitalize italic'">{{ p.name || p.type }}</span>
+        </template>
       </p>
 
       <div v-if="showPresets" class="card mb-4 p-4">
