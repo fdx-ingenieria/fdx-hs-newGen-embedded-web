@@ -1,3 +1,39 @@
+## [1.4.0] - 2026-12-02
+
+### Features
+
+- Show reader thermal throttle in the top bar
+- Show the sensor's labels in the lowest/highest temp cards
+- Next reading countdown and map view rework
+- List view restyle matching the map cells
+- Temp cards empty state, one-line labels on desktop and stale reading flag
+- Accessible overview tabs with keyboard navigation
+- Hide the toolbar of sensor tables nested in alarms
+- Labeled search boxes and keyboard-operable alarm rows
+- Relay cards polish with alarm names behind an energized relay
+- Label slot limit and per-slot usage with warnings before orphaning sensors
+- Labels preview, empty state, length counter and named duplicates
+- Accessible label tabs with slot counts and a single CSS layout
+- Read power card in RFID Config, applied without password
+- Thermal throttle notice with the slowed measure period
+- *(logs)* Trend recorder log in the live view and download
+- Trends entry in the side menu, linking to the trend recorder page
+
+### Bug Fixes
+
+- Next reading bar animates only forward
+- Drop em-dashes from the active groups card
+- Alarm table relay and location labels, neutral location chips
+- Logo loads /index.html, since over Ethernet / is the trend page
+
+### Refactor
+
+- Move t_off limit to 60s
+
+### Documentation
+
+- *(manual)* Connect by hs-<serial>.local and over Ethernet
+- *(manual)* The trend page link is now HS config
 ## [1.3.2] - 2026-11-30
 
 ### Bug Fixes
