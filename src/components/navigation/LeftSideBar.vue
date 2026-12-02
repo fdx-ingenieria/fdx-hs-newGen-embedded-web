@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { PieIcon, CogIcon, ModbusIcon } from '@/components/icons';
+  import { PieIcon, CogIcon, ModbusIcon, TrendIcon } from '@/components/icons';
   import LeftSideBarItem from './LeftSideBarItem.vue';
   import { useRoute, useRouter } from 'vue-router';
   import { useGlobalStore } from '@/stores/global';
@@ -70,6 +70,14 @@
         <LeftSideBarItem label="Modbus" route="Modbus" :matched="route.matched">
           <ModbusIcon class="w-6 text-ink-faint group-hover:text-ink" />
         </LeftSideBarItem>
+        <!-- The trend recorder is its own page, served by nginx at /trend/. -->
+        <li>
+          <a href="/trend/"
+            class="group flex w-full items-center rounded-lg p-2.5 [@media(pointer:coarse)]:py-3 text-sm font-medium text-ink-soft hover:bg-panel-strong hover:text-ink">
+            <TrendIcon class="w-6 text-ink-faint group-hover:text-ink" />
+            <span class="ml-3">Trends</span>
+          </a>
+        </li>
       </ul>
     </div>
 
