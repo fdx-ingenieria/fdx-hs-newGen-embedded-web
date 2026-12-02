@@ -7,8 +7,8 @@
 
   const globalStore = useGlobalStore();
 
-  // Always a full page load of the webapp entry point, even when already on Overview.
-  const HOME = import.meta.env.BASE_URL
+  // Always a full page load of the webapp entry point; index.html because over Ethernet nginx sends "/" to the trend page.
+  const HOME = `${import.meta.env.BASE_URL}index.html`
   const goHome = () => window.location.assign(HOME)
 
   // 'N/A' until the first reader_temp event; accept numeric strings too.
