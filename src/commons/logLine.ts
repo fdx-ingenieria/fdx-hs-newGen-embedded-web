@@ -3,7 +3,7 @@
 // continuations (tables, multi-line messages) of the previous entry.
 
 export type LogLevel = 'TRC' | 'DBG' | 'INF' | 'WRN' | 'ERR'
-export type LogSource = 'hs' | 'api' | 'wifi' | 'other'
+export type LogSource = 'hs' | 'api' | 'wifi' | 'trend' | 'other'
 
 export interface LogEntry {
   id: number
@@ -20,9 +20,9 @@ export interface LogEntry {
 const LINE_RE = /^\[(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2}\.\d{3})\] \[([TDIWE])\] \[([^\]]*)\](?:\[([^\]]*)\])? ?(.*)$/
 
 const LEVELS: Record<string, LogLevel> = { T: 'TRC', D: 'DBG', I: 'INF', W: 'WRN', E: 'ERR' }
-const SOURCES: Record<string, LogSource> = { 'fdx-hs': 'hs', fdx_api: 'api', wifi: 'wifi' }
+const SOURCES: Record<string, LogSource> = { 'fdx-hs': 'hs', fdx_api: 'api', wifi: 'wifi', 'fdx-hs-trend': 'trend' }
 
-export const SOURCE_LABEL: Record<LogSource, string> = { hs: 'HS', api: 'API', wifi: 'WiFi', other: '?' }
+export const SOURCE_LABEL: Record<LogSource, string> = { hs: 'HS', api: 'API', wifi: 'WiFi', trend: 'Trend', other: '?' }
 
 let nextId = 1
 

@@ -35,7 +35,7 @@ and a **jump to latest** button shows how many you have not seen.
 
 | Field | Values |
 |-------|--------|
-| **Source** | All services merged by time, HS main application, RFID API service, WiFi service |
+| **Source** | All services merged by time, HS main application, RFID API service, WiFi service, Trend recorder |
 | **Time range** | Last 5, 15 or 30 minutes, last hour, last 2 hours, whole current log |
 
 Press **Download log**. The file uses the **Minimum severity** selected above and keeps the

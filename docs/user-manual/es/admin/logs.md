@@ -35,7 +35,7 @@ arriba, las líneas nuevas siguen llegando y un botón **jump to latest** indica
 
 | Campo | Valores |
 |-------|--------|
-| **Source** | Todos los servicios combinados por hora, aplicación principal del HS, servicio API RFID, servicio WiFi |
+| **Source** | Todos los servicios combinados por hora, aplicación principal del HS, servicio API RFID, servicio WiFi, registrador de tendencias |
 | **Time range** | Últimos 5, 15 o 30 minutos, última hora, últimas 2 horas, log actual completo |
 
 Presione **Download log**. El archivo utiliza la **Minimum severity** seleccionada arriba y conserva

@@ -15,6 +15,7 @@
     { key: 'fdx-hs', label: 'HS main application' },
     { key: 'fdx-api', label: 'RFID API service' },
     { key: 'fdx-wifi-service', label: 'WiFi service' },
+    { key: 'fdx-hs-trend', label: 'Trend recorder' },
   ]
   // Seconds back from the device clock; 0 = the whole current log file.
   const RANGES = [

@@ -23,7 +23,7 @@
   let atBottom = true
   let controller: AbortController | null = null
 
-  const SOURCE_CHIPS: Array<LogSource | 'all'> = ['all', 'hs', 'api', 'wifi']
+  const SOURCE_CHIPS: Array<LogSource | 'all'> = ['all', 'hs', 'api', 'wifi', 'trend']
 
   function ingest(lines: string[]): void {
     const list = entries.value
