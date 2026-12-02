@@ -38,7 +38,23 @@ operación normal.
    aplicación web están disponibles.
 2. En su computadora o teléfono, conéctese a la red Wi-Fi **`fdx-hs-<serial>`**, donde
    `<serial>` es el número de serie del equipo. Utilice la contraseña Wi-Fi provista por FDX.
-3. Abra un navegador e ingrese a **`http://192.168.10.1`**.
+3. Abra un navegador e ingrese a **`http://hs-<serial>.local`** (o **`http://192.168.10.1`**).
+
+El historial de temperaturas está en **Trends**, en el menú lateral.
+
+### Por Ethernet {#over-ethernet}
+
+Con el equipo conectado a la red de la planta, ingrese a **`http://hs-<serial>.local`** o a la
+dirección IP que la red le asigna al equipo. No hace falta presionar el botón: se abre la página
+**Trends**, con el historial de temperaturas. Para modificar la configuración, seleccione **HS
+monitor** arriba a la derecha: enciende el punto de acceso por sí mismo y abre la aplicación web a
+los pocos segundos. La sesión dura lo mismo que una iniciada con el botón.
+
+Un equipo nuevo muestra **The HS is not set up yet** en la página Trends: primero registre los
+sensores con **Open the HS monitor**.
+
+El nombre `.local` funciona en Windows 10 o posterior, macOS, iOS y Linux. En algunos teléfonos
+Android no funciona; use la dirección IP en su lugar.
 
 El punto de acceso se apaga automáticamente después de **60 minutos**. Puede modificar este tiempo
 para la sesión actual en [System > Wi-Fi session](components/system.md#wi-fi-session). Cuando el

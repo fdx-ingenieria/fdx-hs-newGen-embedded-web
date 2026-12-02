@@ -35,7 +35,23 @@ The HS publishes its own Wi-Fi access point. The access point is off during norm
    ready.
 2. On your computer or phone, connect to the Wi-Fi network **`fdx-hs-<serial>`**, where
    `<serial>` is the serial number of the unit. Use the Wi-Fi password supplied by FDX.
-3. Open a browser and go to **`http://192.168.10.1`**.
+3. Open a browser and go to **`http://hs-<serial>.local`** (or **`http://192.168.10.1`**).
+
+The temperature history is in **Trends**, in the side menu.
+
+### Over Ethernet
+
+When the unit is connected to the plant network, open **`http://hs-<serial>.local`** or the IP
+address the network gives the unit. No button press is needed: the **Trends** page opens, with the
+temperature history. To change the configuration, select **HS monitor** at the top right: it turns
+on the access point by itself and opens the web application after a few seconds. The session lasts
+as long as one started with the button.
+
+A new unit shows **The HS is not set up yet** on the Trends page: register the sensors first with
+**Open the HS monitor**.
+
+The `.local` name works on Windows 10 or later, macOS, iOS and Linux. On some Android phones it
+does not; use the IP address instead.
 
 The access point turns itself off after **60 minutes**. You can change this time for the current
 session in [System > Wi-Fi session](components/system.md#wi-fi-session). When the access point
