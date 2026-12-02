@@ -43,12 +43,12 @@ The temperature history is in **Trends**, in the side menu.
 
 When the unit is connected to the plant network, open **`http://hs-<serial>.local`** or the IP
 address the network gives the unit. No button press is needed: the **Trends** page opens, with the
-temperature history. To change the configuration, select **HS monitor** at the top right: it turns
+temperature history. To change the configuration, select **HS config** at the top right: it turns
 on the access point by itself and opens the web application after a few seconds. The session lasts
 as long as one started with the button.
 
 A new unit shows **The HS is not set up yet** on the Trends page: register the sensors first with
-**Open the HS monitor**.
+**Open the HS config**.
 
 The `.local` name works on Windows 10 or later, macOS, iOS and Linux. On some Android phones it
 does not; use the IP address instead.

@@ -47,11 +47,11 @@ El historial de temperaturas está en **Trends**, en el menú lateral.
 Con el equipo conectado a la red de la planta, ingrese a **`http://hs-<serial>.local`** o a la
 dirección IP que la red le asigna al equipo. No hace falta presionar el botón: se abre la página
 **Trends**, con el historial de temperaturas. Para modificar la configuración, seleccione **HS
-monitor** arriba a la derecha: enciende el punto de acceso por sí mismo y abre la aplicación web a
+config** arriba a la derecha: enciende el punto de acceso por sí mismo y abre la aplicación web a
 los pocos segundos. La sesión dura lo mismo que una iniciada con el botón.
 
 Un equipo nuevo muestra **The HS is not set up yet** en la página Trends: primero registre los
-sensores con **Open the HS monitor**.
+sensores con **Open the HS config**.
 
 El nombre `.local` funciona en Windows 10 o posterior, macOS, iOS y Linux. En algunos teléfonos
 Android no funciona; use la dirección IP en su lugar.
