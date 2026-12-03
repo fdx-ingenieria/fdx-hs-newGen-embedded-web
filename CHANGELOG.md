@@ -1,3 +1,9 @@
+## [1.5.0] - 2026-12-03
+
+### Features
+
+- *(system)* Out-of-service sensors setting for every user and one card per admin setting
+- *(nav)* Trends button next to the theme toggle
 ## [1.4.0] - 2026-12-02
 
 ### Features
