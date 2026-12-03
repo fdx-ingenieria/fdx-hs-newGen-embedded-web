@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { vLongPress } from '@/composables/longPress';
-  import { ISystem, ITimers, ModbusBitParity, BaudRate, isValidInteger } from '@/commons';
+  import { ISystem, ITimers, IOosHold, ModbusBitParity, BaudRate, isValidInteger } from '@/commons';
   import { AlertIcon, LoadingIcon, RefreshIcon, SendIcon } from '@/components/icons';
   import { useGlobalStore } from '@/stores/global'
   import { storeToRefs } from 'pinia';
@@ -10,10 +10,14 @@
   const globalStore = useGlobalStore()
   const editable: Ref<ISystem> = ref({} as ISystem)
   const editableTimers: Ref<ITimers> = ref({} as ITimers)
+  const editableOosHold: Ref<IOosHold> = ref({} as IOosHold)
   const savingSystem = ref(false)
   const savingModbus = ref(false)
   const savingTimers = ref(false)
-  const { getSystemData, getTimersData } = storeToRefs(globalStore)
+  const savingOosHold = ref(false)
+  // Shared by the admin Saves and by Restart service; typed once in the Admin card.
+  const adminPassword = ref('')
+  const { getSystemData, getTimersData, getOosHoldData } = storeToRefs(globalStore)
   const adminMode = ref(false)
   const hasUnsavedChanges = ref(false)
   const serialUpdated: Ref<boolean | null> = ref(null)
@@ -75,7 +79,7 @@
     if (!window.confirm('Are you sure? The app will disconnect for a few seconds while the service restarts.')) return
     restarting.value = true
     try {
-      await globalStore.restartService(editable.value.password ?? '')
+      await globalStore.restartService(adminPassword.value)
     } catch {
       // El store ya notifica el error (password incorrecto u otro fallo).
     } finally {
@@ -87,13 +91,18 @@
     editable.value = JSON.parse(JSON.stringify(newValue))
   }, { immediate: true })
 
+  // Only the first load fills the form; afterwards it is reset on a successful save, so a failed one keeps the edits.
   watch(getTimersData, (newValue) => {
-    editableTimers.value = JSON.parse(JSON.stringify(newValue))
+    if (editableTimers.value.t_reader_on === undefined)
+      editableTimers.value = JSON.parse(JSON.stringify(newValue))
   }, { immediate: true })
 
-  // El password es una credencial transitoria (para guardar serial/timers o reiniciar
-  // el servicio), no un campo persistido. Lo excluimos de la comparación para que
-  // tipearlo no marque "cambios sin guardar" y bloquee la navegación.
+  watch(getOosHoldData, (newValue) => {
+    if (editableOosHold.value.oos_hold_latched === undefined)
+      editableOosHold.value = { ...newValue }
+  }, { immediate: true })
+
+  // The password is a transient credential, so typing it must not count as an unsaved change.
   const withoutPassword = <T extends { password?: string }>(s: T): Omit<T, 'password'> => {
     const { password: _password, ...rest } = s
     return rest
@@ -104,45 +113,56 @@
       JSON.stringify(withoutPassword(editable.value)) !== JSON.stringify(withoutPassword(getSystemData.value))
     const timersDirty =
       JSON.stringify(withoutPassword(editableTimers.value)) !== JSON.stringify(withoutPassword(getTimersData.value))
-    hasUnsavedChanges.value = systemDirty || timersDirty
+    const oosHoldDirty = JSON.stringify(editableOosHold.value) !== JSON.stringify(getOosHoldData.value)
+    hasUnsavedChanges.value = systemDirty || timersDirty || oosHoldDirty
   }
 
   watch(editable, recomputeUnsaved, { deep: true })
   watch(editableTimers, recomputeUnsaved, { deep: true })
+  watch(editableOosHold, recomputeUnsaved, { deep: true })
 
-  // Guardado de settings de admin (serial / password).
   const saveSystem = () => {
     serialUpdated.value = null
     savingSystem.value = true
-    globalStore.updateSystemData(editable.value)
+    globalStore.updateSystemData({ ...editable.value, password: adminPassword.value })
       .then(result => {
         serialUpdated.value = result.serial_updated
         if (!result.serial_updated) {
           globalStore.notify('Wrong password: serial number was not updated', 'error')
         } else {
-          globalStore.notify('System configuration saved', 'success')
+          globalStore.notify('Serial number saved', 'success')
         }
       })
       .finally(() => savingSystem.value = false)
   }
 
-  // Guardado de los timers de inventario. Reusa el password de admin de la card de
-  // System (la misma credencial). El backend valida measure >= t_on + t_off (400);
-  // también lo chequeamos en cliente para deshabilitar el botón antes de pegarle.
+  // A 400 from the backend constraints is notified by apiFetch.
   const saveTimers = () => {
     timersUpdated.value = null
     savingTimers.value = true
-    globalStore.updateTimersData({ ...editableTimers.value, password: editable.value.password })
+    globalStore.updateTimersData({ ...editableTimers.value, password: adminPassword.value })
       .then(result => {
         timersUpdated.value = result.updated
         if (!result.updated) {
-          globalStore.notify('Wrong password: timers were not updated', 'error')
+          globalStore.notify('Wrong password: inventory timing was not saved', 'error')
         } else {
-          globalStore.notify('Inventory timers saved', 'success')
+          editableTimers.value = { ...getTimersData.value }
+          globalStore.notify('Inventory timing saved', 'success')
         }
       })
-      // El 400 de la constraint cruzada lo notifica apiFetch; no marcamos updated.
       .finally(() => savingTimers.value = false)
+  }
+
+  // Not admin-gated: available to every user.
+  const saveOosHold = () => {
+    savingOosHold.value = true
+    globalStore.updateOosHoldData(editableOosHold.value)
+      .then(() => {
+        editableOosHold.value = { ...getOosHoldData.value }
+        globalStore.notify('Out-of-service setting saved', 'success')
+      })
+      .catch(() => { /* apiFetch already notified the error */ })
+      .finally(() => savingOosHold.value = false)
   }
 
   // Guardado de settings de Modbus (siempre disponible, no requiere admin).
@@ -189,11 +209,25 @@
   // OOS alarm hold: edited in minutes, stored in seconds (uint16 on the backend).
   const OOS_HOLD_MAX_S = 65_535
   const oosHoldMin = computed<number>({
-    get: () => (editableTimers.value.oos_hold_s ?? 1800) / 60,
-    set: (value) => { editableTimers.value.oos_hold_s = Math.round(value * 60) },
+    get: () => (editableOosHold.value.oos_hold_s ?? 1800) / 60,
+    set: (value) => { editableOosHold.value.oos_hold_s = Math.round(value * 60) },
   })
+  const OOS_HOLD_MODES = [
+    { latched: true, label: 'Until it is back' },
+    { latched: false, label: 'With a timeout' },
+  ]
+  const oosHoldLatched = computed<boolean>(() => editableOosHold.value.oos_hold_latched !== false)
+  // Smallest whole minute that is not shorter than one measure period.
+  const oosHoldMinMinutes = computed<number>(() => Math.max(1, Math.ceil((getTimersData.value.measure_period_s ?? 60) / 60)))
+  // Latched mode (default) has no timeout, so the minutes field is not validated.
   const validOosHold = (sec: number): boolean =>
-    isValidInteger(sec) && sec >= (editableTimers.value.measure_period_s ?? 1) && sec <= OOS_HOLD_MAX_S
+    oosHoldLatched.value
+    || (isValidInteger(sec) && sec >= (getTimersData.value.measure_period_s ?? 1) && sec <= OOS_HOLD_MAX_S)
+
+  // Mirror of the backend: in timeout mode the saved timeout must not be shorter than the measure period.
+  const periodAboveOosTimeout = computed<boolean>(() =>
+    getOosHoldData.value.oos_hold_latched === false
+    && (editableTimers.value.measure_period_s ?? 0) > (getOosHoldData.value.oos_hold_s ?? Infinity))
 
   const validReaderOn = (ms: number): boolean => isValidInteger(ms) && ms >= T_READER_MIN_MS && ms <= T_ON_MAX_MS
   const validReaderOff = (ms: number): boolean => isValidInteger(ms) && ms >= T_READER_MIN_MS && ms <= T_OFF_MAX_MS
@@ -216,20 +250,19 @@
     readerCycleMs.value > 0 &&
     measurePeriodMs.value < 1.5 * readerCycleMs.value)
 
-  const isSystemComplete = (): boolean => {
-    const { serial_num, password } = editable.value
-    return !!serial_num && !!password
-  }
+  const isSystemComplete = (): boolean => !!editable.value.serial_num && !!adminPassword.value
 
   const isTimersComplete = (): boolean => {
     const { t_reader_on, t_reader_off } = editableTimers.value
-    return !!editable.value.password
+    return !!adminPassword.value
       && validReaderOn(t_reader_on)
       && validReaderOff(t_reader_off)
       && validMeasurePeriod(measurePeriodSec.value)
-      && validOosHold(editableTimers.value.oos_hold_s)
       && crossConstraintOk.value
+      && !periodAboveOosTimeout.value
   }
+
+  const isOosHoldComplete = (): boolean => validOosHold(editableOosHold.value.oos_hold_s)
 
   const isModbusComplete = (): boolean => {
     const { modbus_address, baud_rate, bit_parity } = editable.value
@@ -253,6 +286,7 @@
     window.addEventListener("beforeunload", preventUnsaved)
     globalStore.loadSystemData()
     globalStore.loadTimersData()
+    globalStore.loadOosHoldData()
   })
 
   onUnmounted(() => {
@@ -263,147 +297,192 @@
 <template>
   <section class="antialiased">
     <div class="mx-auto max-w-3xl space-y-4">
-      <!-- System card: admin settings (serial + inventory timing). The admin password
-           and the save/restart buttons live at the very bottom, shared by serial and
-           timers (both are admin-gated by the same credential). -->
+      <!-- Admin card: one password for every admin Save on this page, plus Restart service -->
+      <div v-if="adminMode" class="card overflow-hidden py-4 px-4 md:px-6">
+        <div class="mb-3">
+          <h2 class="text-base font-semibold">Admin</h2>
+          <p class="text-sm text-ink-soft mt-0.5">The password unlocks the Save buttons of the System and Inventory timing cards, and Restart service.</p>
+        </div>
+        <div class="flex flex-wrap items-end gap-3">
+          <div class="flex-1 min-w-[160px]">
+            <label class="field-label !text-accent" for="admin-password">Password</label>
+            <input id="admin-password" type="password" v-model="adminPassword" class="input !border-accent/40" placeholder="Admin password" autocomplete="current-password">
+          </div>
+          <button @click="restartService()" :disabled="restarting || !adminPassword" type="button" class="btn-danger">
+            <LoadingIcon v-if="restarting" class="animate-spin fill-transparent w-4 mr-1" />
+            <RefreshIcon v-else class="w-4 mr-1" />
+            {{ restarting ? 'Restarting...' : 'Restart service' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- System card: serial (read only, editable in admin mode); its title and card carry the admin gesture -->
       <div class="card overflow-hidden py-4 px-4 md:px-6 select-none"
         v-on:dblclick.shift.ctrl="adminMode = !adminMode">
         <h2 v-long-press="() => adminMode = !adminMode" class="text-base font-semibold mb-4 [-webkit-touch-callout:none]">System</h2>
         <LoadingIcon v-if="editable.baud_rate === undefined" class="w-8 h-8 animate-spin text-fdx-red fill-transparent mx-auto my-12" />
+        <div v-else-if="!adminMode">
+          <label class="field-label">Serial</label>
+          <input class="input disabled:opacity-50"
+            type="text"
+            :value="editable.serial_num"
+            placeholder="Serial value"
+            readonly />
+        </div>
         <template v-else>
-          <!-- Non-admin: serial is read-only -->
-          <div v-if="!adminMode">
-            <label class="field-label">Serial</label>
-            <input class="input disabled:opacity-50"
-              type="text"
-              :value="editable.serial_num"
-              placeholder="Serial value"
-              readonly />
+          <div class="flex flex-wrap items-end gap-3">
+            <div class="flex-1 min-w-[160px]">
+              <label class="field-label !text-accent" for="serial-num">Serial</label>
+              <input id="serial-num" class="input !border-accent/40"
+                type="text"
+                maxlength="8"
+                v-model="editable.serial_num"
+                placeholder="Serial value">
+            </div>
+            <button @click="saveSystem()" :disabled="savingSystem || !isSystemComplete()" type="button" class="btn-primary">
+              <template v-if="savingSystem">
+                <LoadingIcon class="animate-spin fill-transparent w-4 mr-1" />
+                Saving...
+              </template>
+              <template v-else>
+                <SendIcon class="w-4 mr-1" />
+                Save
+              </template>
+            </button>
           </div>
+          <p v-if="serialUpdated === false" class="mt-2 text-sm text-crit"><span class="font-semibold">Wrong password:</span> the serial number was not saved.</p>
+        </template>
+      </div>
 
-          <!-- Admin: serial + inventory timing, then password + actions at the bottom -->
-          <template v-else>
-            <div class="grid gap-4 mb-4">
-              <div>
-                <label class="field-label !text-accent">Serial</label>
-                <input class="input !border-accent/40"
-                  type="text"
-                  maxlength="8"
-                  v-model="editable.serial_num"
-                  placeholder="Serial value">
+      <!-- Inventory timing card (admin): reader cadence -->
+      <div v-if="adminMode" class="card overflow-hidden py-4 px-4 md:px-6">
+        <div class="mb-4">
+          <h2 class="text-base font-semibold">Inventory timing</h2>
+          <p class="text-sm text-ink-soft mt-0.5">How long the reader transmits and rests, and how often its readings become a measurement.</p>
+        </div>
+        <LoadingIcon v-if="editableTimers.t_reader_on === undefined" class="w-8 h-8 animate-spin text-fdx-red fill-transparent mx-auto my-12" />
+        <template v-else>
+          <div class="grid gap-5 mb-4">
+            <!-- T reader on: slider + numeric, 0–5 000 ms -->
+            <div>
+              <label class="field-label !text-accent">Reader on (ms)</label>
+              <div class="flex items-center gap-3">
+                <input type="range" min="0" max="5000" step="100"
+                  v-model.number="readerOnModel"
+                  class="flex-1 accent-accent">
+                <input class="input !border-accent/40 w-28"
+                  type="number" min="100" max="5000" step="1"
+                  v-model.number="readerOnModel">
               </div>
+              <p class="mt-1 text-sm text-ink-faint">100 – 5 000 ms. Active irradiation time per inventory cycle.</p>
+              <p v-show="!validReaderOn(editableTimers.t_reader_on)" class="mt-1 text-sm text-crit">Must be between 100 and 5 000 ms.</p>
             </div>
 
-            <!-- Inventory timing subsection: advanced reader cadence knobs -->
-            <div class="border-t border-line pt-4 mb-4">
-              <div class="grid gap-5">
-                <!-- T reader on: slider + numeric, 0–5 000 ms -->
-                <div>
-                  <label class="field-label !text-accent">Reader on (ms)</label>
-                  <div class="flex items-center gap-3">
-                    <input type="range" min="0" max="5000" step="100"
-                      v-model.number="readerOnModel"
-                      class="flex-1 accent-accent">
-                    <input class="input !border-accent/40 w-28"
-                      type="number" min="100" max="5000" step="1"
-                      v-model.number="readerOnModel">
-                  </div>
-                  <p class="mt-1 text-sm text-ink-faint">100 – 5 000 ms. Active irradiation time per inventory cycle.</p>
-                  <p v-show="!validReaderOn(editableTimers.t_reader_on)" class="mt-1 text-sm text-crit">Must be between 100 and 5 000 ms.</p>
-                </div>
-
-                <!-- T reader off: slider + numeric, 0–60 000 ms -->
-                <div>
-                  <label class="field-label !text-accent">Reader off (ms)</label>
-                  <div class="flex items-center gap-3">
-                    <input type="range" min="0" max="60000" step="1000"
-                      v-model.number="editableTimers.t_reader_off"
-                      class="flex-1 accent-accent">
-                    <input class="input !border-accent/40 w-28"
-                      type="number" min="100" max="60000" step="1"
-                      v-model.number="editableTimers.t_reader_off">
-                  </div>
-                  <p class="mt-1 text-sm text-ink-faint">100 – 60 000 ms. Rest time between inventory cycles. Longer rests keep the reader cooler.</p>
-                  <p v-show="!validReaderOff(editableTimers.t_reader_off)" class="mt-1 text-sm text-crit">Must be between 100 and 60 000 ms.</p>
-                </div>
-
-                <!-- Measure period: numeric only (1 s – 1 h no escala en slider) -->
-                <div>
-                  <label class="field-label !text-accent">Measure period (s)</label>
-                  <input class="input !border-accent/40"
-                    type="number" min="1" max="3600" step="1"
-                    v-model.number="measurePeriodSec"
-                    placeholder="Seconds between measurement windows">
-                  <p class="mt-1 text-sm text-ink-faint">1 – 3600 s. How often readings are drained into a measurement.</p>
-                  <p v-show="!validMeasurePeriod(measurePeriodSec)" class="mt-1 text-sm text-crit">Must be between 1 and 3600 seconds.</p>
-                </div>
-
-                <!-- OOS alarm hold: minutes in the UI, seconds on the wire -->
-                <div>
-                  <label class="field-label !text-accent">Out-of-service alarm hold (min)</label>
-                  <input class="input !border-accent/40"
-                    type="number" min="1" max="1092" step="1"
-                    v-model.number="oosHoldMin"
-                    placeholder="Minutes">
-                  <p class="mt-1 text-sm text-ink-faint">How long an alarm stays active after the sensor that triggered it stops reporting. If every sensor of the alarm stops reporting, the alarm stays active until one comes back.</p>
-                  <p v-show="!validOosHold(editableTimers.oos_hold_s)" class="mt-1 text-sm text-crit">Must be at least the measure period and at most 1092 minutes.</p>
-                </div>
-
-                <!-- Constraint cruzada: measure_period >= t_on + t_off -->
-                <div v-if="!crossConstraintOk" class="flex items-center p-4 text-warn rounded-lg bg-warn-soft" role="alert">
-                  <AlertIcon class="w-5 h-5 mr-3 shrink-0" />
-                  <p class="text-sm font-medium">Measure period must be at least <strong>Reader on + Reader off</strong> ({{ ((editableTimers.t_reader_on ?? 0) + (editableTimers.t_reader_off ?? 0)) / 1000 }} s) — one full inventory cycle per measurement window.</p>
-                </div>
-
-                <!-- Non-blocking recommendation: measure_period >= 1.5x (t_on + t_off) -->
-                <div v-if="periodBelowRecommended" class="flex items-center p-4 text-info rounded-lg bg-info-soft" role="note">
-                  <AlertIcon class="w-5 h-5 mr-3 shrink-0" />
-                  <p class="text-sm font-medium">For reliable readings we recommend a measure period of at least <strong>1.5×</strong> (ideally 2×) Reader on + Reader off ({{ (readerCycleMs * 1.5) / 1000 }} s). A tighter window may capture fewer than two samples and cause false "out of service" states.</p>
-                </div>
+            <!-- T reader off: slider + numeric, 0–60 000 ms -->
+            <div>
+              <label class="field-label !text-accent">Reader off (ms)</label>
+              <div class="flex items-center gap-3">
+                <input type="range" min="0" max="60000" step="1000"
+                  v-model.number="editableTimers.t_reader_off"
+                  class="flex-1 accent-accent">
+                <input class="input !border-accent/40 w-28"
+                  type="number" min="100" max="60000" step="1"
+                  v-model.number="editableTimers.t_reader_off">
               </div>
+              <p class="mt-1 text-sm text-ink-faint">100 – 60 000 ms. Rest time between inventory cycles. Longer rests keep the reader cooler.</p>
+              <p v-show="!validReaderOff(editableTimers.t_reader_off)" class="mt-1 text-sm text-crit">Must be between 100 and 60 000 ms.</p>
             </div>
 
-            <!-- Password + actions: shared admin credential for serial and timers -->
-            <div class="border-t border-line pt-4">
-              <div class="mb-4">
-                <label class="field-label !text-accent">Password</label>
-                <input type="password" v-model="editable.password" class="input !border-accent/40" placeholder="Admin password">
-              </div>
-              <div class="flex flex-col items-end gap-2">
-                <div class="flex flex-wrap items-center justify-end gap-2">
-                  <button @click="restartService()" :disabled="restarting || !editable.password" type="button" class="btn-danger">
-                    <LoadingIcon v-if="restarting" class="animate-spin fill-transparent w-4 mr-1" />
-                    <RefreshIcon v-else class="w-4 mr-1" />
-                    {{ restarting ? 'Restarting...' : 'Restart service' }}
-                  </button>
-                  <button @click="saveSystem()" :disabled="savingSystem || !isSystemComplete()" type="button" class="btn-primary">
-                    <template v-if="savingSystem">
-                      <LoadingIcon class="animate-spin fill-transparent w-4 mr-1" />
-                      Saving...
-                    </template>
-                    <template v-else>
-                      <SendIcon class="w-4 mr-1" />
-                      Save serial
-                    </template>
-                  </button>
-                  <button @click="saveTimers()" :disabled="savingTimers || !isTimersComplete()" type="button" class="btn-primary">
-                    <template v-if="savingTimers">
-                      <LoadingIcon class="animate-spin fill-transparent w-4 mr-1" />
-                      Saving...
-                    </template>
-                    <template v-else>
-                      <SendIcon class="w-4 mr-1" />
-                      Save timers
-                    </template>
-                  </button>
-                </div>
-                <p v-if="serialUpdated === false" class="text-sm text-crit"><span class="font-semibold">Wrong password:</span> serial number was not updated.</p>
-                <p v-else-if="serialUpdated === true" class="text-sm text-ok">Serial number updated successfully.</p>
-                <p v-if="timersUpdated === false" class="text-sm text-crit"><span class="font-semibold">Wrong password:</span> timers were not updated.</p>
-                <p v-else-if="timersUpdated === true" class="text-sm text-ok">Timers updated successfully.</p>
-              </div>
+            <!-- Measure period: numeric only (1 s – 1 h no escala en slider) -->
+            <div>
+              <label class="field-label !text-accent">Measure period (s)</label>
+              <input class="input !border-accent/40"
+                type="number" min="1" max="3600" step="1"
+                v-model.number="measurePeriodSec"
+                placeholder="Seconds between measurement windows">
+              <p class="mt-1 text-sm text-ink-faint">1 – 3600 s. How often readings are drained into a measurement.</p>
+              <p v-show="!validMeasurePeriod(measurePeriodSec)" class="mt-1 text-sm text-crit">Must be between 1 and 3600 seconds.</p>
             </div>
-          </template>
+
+            <!-- Cross-constraint: measure_period >= t_on + t_off -->
+            <div v-if="!crossConstraintOk" class="flex items-center p-4 text-warn rounded-lg bg-warn-soft" role="alert">
+              <AlertIcon class="w-5 h-5 mr-3 shrink-0" />
+              <p class="text-sm font-medium">Measure period must be at least <strong>Reader on + Reader off</strong> ({{ ((editableTimers.t_reader_on ?? 0) + (editableTimers.t_reader_off ?? 0)) / 1000 }} s): one full inventory cycle per measurement window.</p>
+            </div>
+
+            <!-- Non-blocking recommendation: measure_period >= 1.5x (t_on + t_off) -->
+            <div v-if="periodBelowRecommended" class="flex items-center p-4 text-info rounded-lg bg-info-soft" role="note">
+              <AlertIcon class="w-5 h-5 mr-3 shrink-0" />
+              <p class="text-sm font-medium">For reliable readings we recommend a measure period of at least <strong>1.5×</strong> (ideally 2×) Reader on + Reader off ({{ (readerCycleMs * 1.5) / 1000 }} s). A tighter window may capture fewer than two samples and cause false "out of service" states.</p>
+            </div>
+
+            <!-- Backend constraint: in timeout mode the saved out-of-service timeout bounds the period -->
+            <div v-if="periodAboveOosTimeout" class="flex items-center p-4 text-warn rounded-lg bg-warn-soft" role="alert">
+              <AlertIcon class="w-5 h-5 mr-3 shrink-0" />
+              <p class="text-sm font-medium">Measure period cannot be longer than the out-of-service timeout ({{ (getOosHoldData.oos_hold_s ?? 0) / 60 }} min). Raise the timeout in <strong>Out-of-service sensors</strong> first.</p>
+            </div>
+          </div>
+          <div class="flex flex-col items-end gap-2">
+            <button @click="saveTimers()" :disabled="savingTimers || !isTimersComplete()" type="button" class="btn-primary">
+              <template v-if="savingTimers">
+                <LoadingIcon class="animate-spin fill-transparent w-4 mr-1" />
+                Saving...
+              </template>
+              <template v-else>
+                <SendIcon class="w-4 mr-1" />
+                Save
+              </template>
+            </button>
+            <p v-if="timersUpdated === false" class="text-sm text-crit"><span class="font-semibold">Wrong password:</span> inventory timing was not saved.</p>
+          </div>
+        </template>
+      </div>
+
+      <!-- Out-of-service sensors card (every user): alarm hold when the sensor that triggered it stops reporting -->
+      <div class="card overflow-hidden py-4 px-4 md:px-6">
+        <div class="mb-4">
+          <h2 class="text-base font-semibold">Out-of-service sensors</h2>
+          <p class="text-sm text-ink-soft mt-0.5">What an active alarm does when the sensor that triggered it stops reporting. If every sensor of the alarm stops reporting, the alarm stays active until one comes back.</p>
+        </div>
+        <LoadingIcon v-if="editableOosHold.oos_hold_latched === undefined" class="w-8 h-8 animate-spin text-fdx-red fill-transparent mx-auto my-12" />
+        <template v-else>
+          <div class="mb-4">
+            <span class="field-label" id="oos-hold-label">Keep the alarm active</span>
+            <div class="grid grid-cols-2 gap-1 rounded-lg border border-line bg-panel-soft p-1" role="radiogroup" aria-labelledby="oos-hold-label">
+              <button v-for="o in OOS_HOLD_MODES" :key="o.label" type="button" role="radio"
+                :aria-checked="oosHoldLatched === o.latched"
+                class="rounded-md py-2 text-sm font-semibold [@media(pointer:coarse)]:py-2.5"
+                :class="oosHoldLatched === o.latched ? 'bg-panel text-ink shadow-sm ring-1 ring-line' : 'text-ink-faint hover:text-ink'"
+                @click="editableOosHold.oos_hold_latched = o.latched">
+                {{ o.label }}
+              </button>
+            </div>
+            <div v-if="!oosHoldLatched" class="relative mt-2">
+              <input class="input pr-12"
+                type="number" :min="oosHoldMinMinutes" max="1092" step="1"
+                v-model.number="oosHoldMin"
+                aria-label="Out-of-service alarm timeout in minutes">
+              <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-ink-faint">min</span>
+            </div>
+            <p class="mt-1 text-sm text-ink-faint">
+              {{ oosHoldLatched
+                ? 'The alarm stays active until that sensor reports again.'
+                : 'The alarm is released after these minutes, even if that sensor has not reported again.' }}
+            </p>
+            <p v-show="!validOosHold(editableOosHold.oos_hold_s)" class="mt-1 text-sm text-crit">Must be between {{ oosHoldMinMinutes }} and 1092 minutes.</p>
+          </div>
+          <div class="flex justify-end">
+            <button @click="saveOosHold()" :disabled="savingOosHold || !isOosHoldComplete()" type="button" class="btn-primary">
+              <template v-if="savingOosHold">
+                <LoadingIcon class="animate-spin fill-transparent w-4 mr-1" />
+                Saving...
+              </template>
+              <template v-else>
+                <SendIcon class="w-4 mr-1" />
+                Save
+              </template>
+            </button>
+          </div>
         </template>
       </div>
 

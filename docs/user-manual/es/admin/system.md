@@ -10,37 +10,49 @@ Muestre los controles de administrador con el gesto sobre la tarjeta **System**:
 
 ![Vista System en modo administrador con los tiempos y las tarjetas adicionales](../../images/system-admin.png)
 
-## Número de serie y tiempos de inventario {#serial-and-inventory-timers}
+## Contraseña de administrador y Restart service {#admin-password-and-restart-service}
 
-La tarjeta System muestra estos campos editables:
+En modo administrador aparece una tarjeta **Admin** en la parte superior de la vista. Escriba allí
+la contraseña de administrador una sola vez: habilita los botones **Save** de las tarjetas
+**System** e **Inventory timing**.
+
+| Control | Acción |
+|---------|--------|
+| **Password** | Contraseña de administrador, utilizada por cada **Save** de esas tarjetas y por **Restart service**. |
+| **Restart service** | Reinicia la aplicación del HS después de una confirmación. La página se desconecta durante algunos segundos. |
+
+Con una contraseña incorrecta la página muestra **Wrong password** debajo del botón presionado y no
+se modifica nada.
+
+## Número de serie {#serial}
 
 | Campo | Rango | Descripción |
 |-------|-------|-------------|
 | **Serial** | Hasta 8 caracteres | Número de serie de la unidad. También da nombre a la red Wi-Fi (`fdx-hs-<serial>`). |
+
+**Save** en la tarjeta **System** guarda solo el número de serie.
+
+## Tiempos de inventario {#inventory-timing}
+
+| Campo | Rango | Descripción |
+|-------|-------|-------------|
 | **Reader on (ms)** | 100 a 5000 | Tiempo durante el cual el lector RFID transmite en cada ciclo de inventario. |
 | **Reader off (ms)** | 100 a 60000 | Tiempo de reposo entre ciclos de inventario. Reposos más largos mantienen más frío al lector en sitios calurosos. |
 | **Measure period (s)** | 1 a 3600 | Frecuencia con la que las lecturas recolectadas se convierten en una nueva medición (temperaturas, alarmas, Modbus). |
-| **Out-of-service alarm hold (min)** | Período de medición a 1092 | Tiempo durante el cual una alarma permanece activa después de que el sensor que la disparó deja de reportar. Si todos los sensores de la alarma dejan de reportar, la alarma permanece activa hasta que uno vuelva a reportar. |
 
 Reglas verificadas en pantalla:
 
 - El **Measure period** (período de medición) debe ser al menos **Reader on + Reader off** (un
   ciclo de inventario completo por medición). Si no se cumple, se muestra un mensaje en ámbar y
-  **Save timers** permanece deshabilitado.
+  **Save** permanece deshabilitado.
+- Con [Out-of-service sensors](../components/system.md#out-of-service-sensors) en **With a timeout**, el **Measure period** no puede ser mayor
+  que ese tiempo. Si no se cumple, se muestra un mensaje en ámbar y **Save** permanece
+  deshabilitado: primero aumente el tiempo.
 - Aparece una recomendación en azul cuando el período de medición es menor que **1,5 veces**
   (idealmente 2 veces) **Reader on + Reader off**. Se permite guardar, pero una ventana ajustada
   puede recolectar menos de dos lecturas y marcar sensores como fuera de servicio por error.
 
-En la parte inferior de la tarjeta:
-
-| Control | Acción |
-|---------|--------|
-| **Password** | Contraseña de administrador, utilizada por los tres botones siguientes. |
-| **Restart service** | Reinicia la aplicación del HS después de una confirmación. La página se desconecta durante algunos segundos. |
-| **Save serial** | Guarda el número de serie. |
-| **Save timers** | Guarda los cuatro campos de tiempos. |
-
-Con una contraseña incorrecta la página muestra **Wrong password** y no se modifica nada.
+**Save** en esta tarjeta guarda solo estos tres campos.
 
 ## Modo de instalación (Manual / Auto) {#installation-mode-manual-auto}
 

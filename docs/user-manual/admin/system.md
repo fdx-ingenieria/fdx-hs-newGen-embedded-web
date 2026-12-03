@@ -9,37 +9,47 @@ click** anywhere on the card (computer) or **press and hold** the **System** tit
 
 ![System view in admin mode with timers and the extra cards](../images/system-admin.png)
 
-## Serial and inventory timers
+## Admin password and Restart service
 
-The System card shows these editable fields:
+In admin mode an **Admin** card appears at the top of the view. Type the admin password there once:
+it unlocks the **Save** buttons of the **System** and **Inventory timing** cards.
+
+| Control | Action |
+|---------|--------|
+| **Password** | Admin password, used by every **Save** of those cards and by **Restart service**. |
+| **Restart service** | Restarts the HS application after a confirmation. The page disconnects for a few seconds. |
+
+With a wrong password the page shows **Wrong password** under the button you pressed and nothing is
+changed.
+
+## Serial
 
 | Field | Range | Description |
 |-------|-------|-------------|
 | **Serial** | Up to 8 characters | Serial number of the unit. It also names the Wi-Fi network (`fdx-hs-<serial>`). |
+
+**Save** in the **System** card saves the serial number only.
+
+## Inventory timing
+
+| Field | Range | Description |
+|-------|-------|-------------|
 | **Reader on (ms)** | 100 to 5000 | Time the reader transmits in each inventory cycle. |
 | **Reader off (ms)** | 100 to 60000 | Rest time between inventory cycles. Longer rests keep the reader cooler at hot sites. |
 | **Measure period (s)** | 1 to 3600 | How often the collected readings become a new measurement (temperatures, alarms, Modbus). |
-| **Out-of-service alarm hold (min)** | Measure period to 1092 | How long an alarm stays active after the sensor that triggered it stops reporting. If every sensor of the alarm stops reporting, the alarm stays active until one comes back. |
 
 Rules checked on screen:
 
 - The **Measure period** must be at least **Reader on + Reader off** (one full inventory cycle
-  per measurement). An amber message shows when this is not met and **Save timers** stays
-  disabled.
+  per measurement). An amber message shows when this is not met and **Save** stays disabled.
+- With [Out-of-service sensors](../components/system.md#out-of-service-sensors) set to **With a timeout**, the **Measure period** cannot be
+  longer than that timeout. An amber message shows when this is not met and **Save** stays
+  disabled: raise the timeout first.
 - A blue recommendation appears when the measure period is below **1.5 times** (ideally 2 times)
   **Reader on + Reader off**. Saving is allowed, but a tight window may collect fewer than two
   readings and mark sensors as out of service by mistake.
 
-At the bottom of the card:
-
-| Control | Action |
-|---------|--------|
-| **Password** | Admin password, used by the three buttons below. |
-| **Restart service** | Restarts the HS application after a confirmation. The page disconnects for a few seconds. |
-| **Save serial** | Saves the serial number. |
-| **Save timers** | Saves the four timer fields. |
-
-With a wrong password the page shows **Wrong password** and nothing is changed.
+**Save** in this card saves these three fields only.
 
 ## Installation mode (Manual / Auto)
 

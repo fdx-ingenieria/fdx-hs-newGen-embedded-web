@@ -13,6 +13,19 @@ General settings of the unit.
 
 Shows the **Serial** number of the unit (read only).
 
+## Out-of-service sensors
+
+What an active alarm does when the sensor that triggered it stops reporting. No password is
+needed.
+
+| Option | Behavior |
+|--------|----------|
+| **Until it is back** (default) | The alarm stays active until that sensor reports again. |
+| **With a timeout** | Shows a minutes field (from the measure period, rounded up to whole minutes, to 1092). The alarm is released that long after the sensor stopped reporting, even if it has not reported again. |
+
+In both options, if every sensor of the alarm stops reporting, the alarm stays active until one
+comes back. Press **Save** to apply; the change takes effect on the next measurement.
+
 ## Wi-Fi session
 
 Sets how long the Wi-Fi access point stays on, counted from the moment you press **Save**.

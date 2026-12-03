@@ -13,6 +13,20 @@ Configuración general del equipo.
 
 Muestra el número de serie (**Serial**) del equipo (solo lectura).
 
+## Sensores fuera de servicio {#out-of-service-sensors}
+
+Qué hace una alarma activa cuando el sensor que la disparó deja de reportar. No requiere
+contraseña.
+
+| Opción | Comportamiento |
+|--------|----------------|
+| **Until it is back** (por defecto) | La alarma permanece activa hasta que ese sensor vuelva a reportar. |
+| **With a timeout** | Muestra un campo en minutos (desde el período de medición, redondeado hacia arriba a minutos enteros, hasta 1092). La alarma se libera ese tiempo después de que el sensor dejó de reportar, aunque no haya vuelto a reportar. |
+
+En ambas opciones, si todos los sensores de la alarma dejan de reportar, la alarma permanece activa
+hasta que uno vuelva a reportar. Presione **Save** para aplicar; el cambio rige desde la próxima
+medición.
+
 ## Sesión Wi-Fi {#wi-fi-session}
 
 Define cuánto tiempo permanece encendido el punto de acceso Wi-Fi, contado desde el momento en que

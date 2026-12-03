@@ -94,13 +94,18 @@ export interface ISystem {
 // Inventory orchestration timers (admin-gated, own endpoint /api/config/timers).
 // The measure period is in seconds; the reader times stay in ms. Cross-constraint
 // enforced by the backend: measure_period_s * 1000 >= t_reader_on + t_reader_off
-// and oos_hold_s >= measure_period_s.
+// and, in OOS timeout mode, measure_period_s <= oos_hold_s.
 export interface ITimers {
   t_reader_on: number;      // ms, 0 – 10_000
   t_reader_off: number;     // ms, 0 – 300_000
   measure_period_s: number; // s, 1 – 3_600
-  oos_hold_s: number;       // s, measure_period_s – 65_535
   password?: string;
+}
+
+// Out-of-service alarm hold (not admin-gated, own endpoint /api/config/oos_hold).
+export interface IOosHold {
+  oos_hold_latched: boolean; // true: an alarmed sensor that stops reporting holds its alarm until it is back
+  oos_hold_s: number;        // s, measure_period_s – 65_535, used only when not latched
 }
 
 // Menu & Sidebars

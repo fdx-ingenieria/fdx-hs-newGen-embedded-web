@@ -1,4 +1,4 @@
-import { IAntennaGroup, IInstallStatus, IRelayStatus, RelayKey, ILabelData, ISensor, ISensorConfig, LabelType, ISystem, ITimers, ISensorData, IAlarm, IAlarmData, IAlarmField, IModbusTableEntry, IReaderConfig, SensorQuality } from '@/commons'
+import { IAntennaGroup, IInstallStatus, IRelayStatus, RelayKey, ILabelData, ISensor, ISensorConfig, LabelType, ISystem, ITimers, IOosHold, ISensorData, IAlarm, IAlarmData, IAlarmField, IModbusTableEntry, IReaderConfig, SensorQuality } from '@/commons'
 import { defineStore } from 'pinia'
 import type { PresetAlarm } from '@/commons/installPresets'
 import { Ref, computed, ref } from 'vue'
@@ -66,6 +66,7 @@ export const useGlobalStore = defineStore('global', () => {
   const availableAlarms: Ref<IAlarm[]> = ref([])
   const systeamData: Ref<ISystem> = ref({} as ISystem)
   const timersData: Ref<ITimers> = ref({} as ITimers)
+  const oosHoldData: Ref<IOosHold> = ref({} as IOosHold)
   const readerConfigData: Ref<IReaderConfig> = ref({} as IReaderConfig)
   const modbusTable: Ref<Array<IModbusTableEntry>> = ref([])
   // Switchgear (Auto) only: EPC group currently locked per antenna, plus the
@@ -170,6 +171,7 @@ export const useGlobalStore = defineStore('global', () => {
   const getAppModeIsSwitchgear = computed(() => appModeIsSwitchgear.value)
   const getSystemData = computed(() => systeamData.value)
   const getTimersData = computed(() => timersData.value)
+  const getOosHoldData = computed(() => oosHoldData.value)
   const getReaderConfigData = computed(() => readerConfigData.value)
   const getModbusTable = computed(() => modbusTable.value)
   const getAntennaGroups = computed(() => antennaGroups.value)
@@ -656,18 +658,13 @@ export const useGlobalStore = defineStore('global', () => {
     return { serial_updated: systemRes.serial_updated }
   }
 
-  // Timers de orquestación del inventario (t_reader_on/off, measure_period_s).
-  // Recurso propio /api/config/timers: los tres son admin-gated. El período va en
-  // segundos y los tiempos de lector en ms; el backend valida
-  // measure_period_s * 1000 >= t_reader_on + t_reader_off (400 si se viola, capturado
-  // por apiFetch). Devuelve `updated` (false con password incorrecto: nada se persiste).
+  // Inventory timers (/api/config/timers, admin-gated; `updated` is false on a wrong password).
   async function loadTimersData(): Promise<void> {
-    const res = await apiFetch<{ t_reader_on: number; t_reader_off: number; measure_period_s: number; oos_hold_s: number }>('/api/config/timers')
+    const res = await apiFetch<ITimers>('/api/config/timers')
     timersData.value = {
       t_reader_on: res.t_reader_on,
       t_reader_off: res.t_reader_off,
       measure_period_s: res.measure_period_s,
-      oos_hold_s: res.oos_hold_s,
     }
   }
 
@@ -678,12 +675,25 @@ export const useGlobalStore = defineStore('global', () => {
         t_reader_on: data.t_reader_on,
         t_reader_off: data.t_reader_off,
         measure_period_s: data.measure_period_s,
-        oos_hold_s: data.oos_hold_s,
         ...(data.password ? { password: data.password } : {}),
       }),
     })
     await loadTimersData()
     return { updated: res.updated }
+  }
+
+  // Out-of-service alarm hold (/api/config/oos_hold, no password; 400 if the timeout is below the measure period).
+  async function loadOosHoldData(): Promise<void> {
+    const res = await apiFetch<IOosHold>('/api/config/oos_hold')
+    oosHoldData.value = { oos_hold_latched: res.oos_hold_latched ?? true, oos_hold_s: res.oos_hold_s }
+  }
+
+  async function updateOosHoldData(data: IOosHold): Promise<void> {
+    await apiFetch('/api/config/oos_hold', {
+      method: 'POST',
+      body: JSON.stringify({ oos_hold_latched: data.oos_hold_latched, oos_hold_s: data.oos_hold_s }),
+    })
+    await loadOosHoldData()
   }
 
   // Settings de Modbus (address / baud rate / parity). No requiere modo admin.
@@ -1042,6 +1052,9 @@ export const useGlobalStore = defineStore('global', () => {
     getTimersData,
     loadTimersData,
     updateTimersData,
+    getOosHoldData,
+    loadOosHoldData,
+    updateOosHoldData,
     updateModbusData,
     getReaderConfigData,
     loadReaderConfigData,
