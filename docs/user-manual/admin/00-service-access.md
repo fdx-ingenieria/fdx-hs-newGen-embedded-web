@@ -7,7 +7,8 @@ FDX-HS-CM. They are reserved to installers and FDX service personnel and are not
 the customer documentation: do not hand this document over with the unit.
 
 Daily operation and the usual configuration are described in the Web Application User Manual
-(FDX-HS-UM-004). This document only covers what that manual leaves out.
+(FDX-HS-UM-004), and how the HS measures and behaves in the Getting Started Guide (FDX-HS-UM-006). This document only covers
+what those leave out.
 
 > **NOTE:** Service functions can change how the unit measures, pause monitoring or restore
 > factory settings. Use them only following FDX instructions.
@@ -43,7 +44,8 @@ controls does not change anything on its own.
 
 ## Commissioning checklist
 
-On top of the steps of the User Manual, an installer usually:
+On top of the steps of the User Manual and the [commissioning steps](../start/02-installation.md#commissioning)
+of the Getting Started Guide (FDX-HS-UM-006), an installer usually:
 
 1. Sets the **Serial** of the unit and checks the antennas with **Detect antennas** ([RFID Config](../components/rfid-config.md#antenna-detection)).
 2. Selects **Manual** or **Auto** operating mode ([System](system.md#installation-mode-manual-auto)).

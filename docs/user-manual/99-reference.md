@@ -4,7 +4,8 @@
 
 Shown for each sensor in the [Overview](components/overview.md) and [Sensors](components/sensors.md),
 next to its signal level in dBm. It describes how reliably the sensor was read during the last
-measurement window.
+measurement window. What to do about each level: [Read quality](start/03-operation.md#read-quality) in the
+Getting Started Guide (FDX-HS-UM-006).
 
 | Quality | Meaning |
 |---------|---------|
@@ -40,6 +41,9 @@ A tag that was not read in the last discovery window shows **Not read**.
 | Wi-Fi session | 1 to 1440 minutes (60 by default) |
 
 ## Troubleshooting
+
+More situations, such as reconfiguring while an alarm is active or adding an antenna, are in
+[Common situations and troubleshooting](start/04-troubleshooting.md) of the Getting Started Guide (FDX-HS-UM-006).
 
 | Symptom | Check |
 |---------|-------|

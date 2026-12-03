@@ -27,6 +27,9 @@ En ambas opciones, si todos los sensores de la alarma dejan de reportar, la alar
 hasta que uno vuelva a reportar. Presione **Save** para aplicar; el cambio rige desde la próxima
 medición.
 
+Cuándo elegir cada opción: [Alarmas cuando un sensor deja de responder](../start/03-operation.md#alarm-hold)
+en la Guía de primeros pasos (FDX-HS-UM-006).
+
 ## Sesión Wi-Fi {#wi-fi-session}
 
 Define cuánto tiempo permanece encendido el punto de acceso Wi-Fi, contado desde el momento en que

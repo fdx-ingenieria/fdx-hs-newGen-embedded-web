@@ -5,7 +5,9 @@
 This manual describes the web application built into the FDX-HS-CM, called the HS in this
 manual: how to reach it and how to use each of its views. Installation, wiring and
 technical specifications of the unit are covered in the FDX-HS-CM User Manual (FDX-HS-UM-002);
-the first-time setup is summarized in the Quick Guide (FDX-HS-UM-001).
+the first-time setup is summarized in the Quick Guide (FDX-HS-UM-001). How the HS measures, what
+read quality and read power mean, how alarms behave when a sensor stops answering, and the less
+common situations are explained in the Getting Started Guide (FDX-HS-UM-006).
 
 > **NOTE:** The screenshots are for reference only. The interface is continuously improved and
 > may differ slightly from the one on your unit.
@@ -115,3 +117,6 @@ The usual order to put a new HS into service:
 7. **[Overview](components/overview.md)**: confirm that every sensor reports a temperature and the
    **System** relay shows **OK**.
 8. **[Modbus](components/modbus.md)**: give the register map to the SCADA integrator.
+
+The [commissioning steps](start/02-installation.md#commissioning) of the Getting Started Guide
+(FDX-HS-UM-006) follow the same order, with how to place sensors and test an alarm and its relay.

@@ -4,7 +4,8 @@
 
 Se muestra para cada sensor en [Overview](components/overview.md) y [Sensors](components/sensors.md),
 junto a su nivel de señal en dBm. Describe la fiabilidad con que se leyó el sensor durante la última
-ventana de medición.
+ventana de medición. Qué hacer en cada nivel: [Calidad de lectura](start/03-operation.md#read-quality) en
+la Guía de primeros pasos (FDX-HS-UM-006).
 
 | Calidad | Significado |
 |---------|---------|
@@ -40,6 +41,9 @@ Un tag que no se leyó en la última ventana de descubrimiento muestra **Not rea
 | Sesión Wi-Fi | 1 a 1440 minutos (60 por defecto) |
 
 ## Solución de problemas {#troubleshooting}
+
+Más situaciones, como reconfigurar con una alarma activa o agregar una antena, se tratan en
+[Situaciones habituales y solución de problemas](start/04-troubleshooting.md) de la Guía de primeros pasos (FDX-HS-UM-006).
 
 | Síntoma | Verificación |
 |---------|-------|

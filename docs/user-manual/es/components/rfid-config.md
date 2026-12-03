@@ -35,7 +35,8 @@ a 30.0 dBm. La tarjeta abre con la potencia que está usando el lector y tambié
 Más potencia alcanza sensores más lejanos, pero calienta el chip del lector. Cuando el lector se
 calienta descansa más tiempo entre lecturas para enfriarse, por lo que los valores se actualizan
 con menos frecuencia (la barra superior muestra la temperatura del lector). En un espacio reducido
-una potencia menor puede leer más sensores.
+una potencia menor puede leer más sensores. Cómo encontrar la potencia adecuada:
+[Potencia de lectura y temperatura](../start/03-operation.md#read-power-and-heat) en la Guía de primeros pasos (FDX-HS-UM-006).
 
 ## Ajustes del lector {#reader-settings}
 

@@ -31,7 +31,8 @@ How strongly the reader transmits to read the sensors, in dBm with one decimal, 
 
 More power reaches sensors farther away, but it heats the reader chip. When the reader gets hot
 it rests longer between reads to cool down, so the values update less often (the top bar shows
-the reader temperature). In a tight space a lower power can read more sensors.
+the reader temperature). In a tight space a lower power can read more sensors. How to find the right
+power: [Read power and heat](../start/03-operation.md#read-power-and-heat) in the Getting Started Guide (FDX-HS-UM-006).
 
 ## Reader settings
 

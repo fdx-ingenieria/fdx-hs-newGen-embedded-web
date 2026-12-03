@@ -8,6 +8,7 @@ a branded PDF.
 |---------|---------|-------|----------|
 | **User** | Customers (operators, SCADA integrators) | `00-introduction.md`, `components/`, `99-reference.md` | `FDX-HS-UM-004` Web Application User Manual |
 | **Service** | Installers and FDX service personnel only | `admin/` | `FDX-HS-UM-005` Web Application Service Manual |
+| **Getting started** | Customers, first setup and daily operation | `start/` | `FDX-HS-UM-006` Getting Started Guide |
 
 The customer must not learn that the service functions exist: the user edition never mentions
 admin mode, the admin password, the hidden gestures, the Installation tool, the Logs console or the
@@ -43,6 +44,18 @@ Service edition:
 | 6 | [admin/installation.md](admin/installation.md) | Installation tool |
 | 7 | [admin/logs.md](admin/logs.md) | Logs console |
 | 8 | [admin/trends.md](admin/trends.md) | Trends: support bundle |
+
+Getting started edition (same rules as the User edition: no service functions):
+
+| # | File | Content |
+|---|------|---------|
+| 1 | [start/01-introduction.md](start/01-introduction.md) | About the guide, how the HS works, security of the unit |
+| 2 | [start/02-installation.md](start/02-installation.md) | Mounting, first connection, commissioning steps, alarm test |
+| 3 | [start/03-operation.md](start/03-operation.md) | Operating states, measurement cycle, quality, read power and heat, alarm hold, optional settings, Trends |
+| 4 | [start/04-troubleshooting.md](start/04-troubleshooting.md) | Reconfiguring with an active alarm, discovery and relays, antennas, quick reference |
+
+The guide explains behavior rather than views, so it is updated when that behavior changes (measurement cycle,
+quality, thermal throttle, alarm hold, antenna detection), not on every view change.
 
 ## Components
 
@@ -112,6 +125,7 @@ Chromium:
 ```bash
 python3 build-pdf.py --edition user --version v1.0.0-rc1 --out FDX-HS-UM-004-v1.0.0-rc1-EN.pdf
 python3 build-pdf.py --edition service --version v1.0.0-rc1 --out FDX-HS-UM-005-v1.0.0-rc1-EN.pdf
+python3 build-pdf.py --edition start --version v3.6.0 --out FDX-HS-UM-006-v3.6.0-EN.pdf
 python3 build-pdf.py --edition user --lang es --version v1.0.0-rc1 --out FDX-HS-UM-004-v1.0.0-rc1-ES.pdf
 ```
 

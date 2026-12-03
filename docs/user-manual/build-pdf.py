@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Builds the PDF manuals of the FDX-HS web application from the Markdown sources of this folder.
 
-Two editions: `user` (customer manual, FDX-HS-UM-004) and `service` (installers and FDX service).
+Three editions: `start` (customer getting started guide, FDX-HS-UM-006), `user` (customer manual, FDX-HS-UM-004)
+and `service` (installers and FDX service).
 Each one concatenates its files into one self-contained HTML (FDX branding, embedded screenshots,
 numbered sections, table of contents) and prints it with headless Chromium.
 Needs: python3-markdown, chromium, internet access (Google Fonts).
@@ -22,8 +23,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 LANGS = {
     'en': {
         'product': 'FDX-HS-CM', 'site': 'fdx.systems',
-        'title': {'user': 'Web Application User Manual', 'service': 'Web Application Service Manual'},
+        'title': {'user': 'Web Application User Manual', 'service': 'Web Application Service Manual',
+                  'start': 'Getting Started Guide'},
         'related': {
+            'start': 'FDX-HS-UM-002 User Manual · FDX-HS-UM-004 Web Application User Manual',
             'user': 'FDX-HS-UM-001 Quick Guide · FDX-HS-UM-002 User Manual · FDX-HS-UM-003 Terminal Connection Diagram',
             'service': 'FDX-HS-UM-004 Web Application User Manual · FDX-HS-UM-002 User Manual'},
         'doc_info': 'Document information', 'document': 'Document', 'product_l': 'Product', 'version': 'Version',
@@ -40,8 +43,10 @@ LANGS = {
     },
     'es': {
         'product': 'FDX-HS-CM', 'site': 'fdx-ingenieria.com',
-        'title': {'user': 'Manual de usuario de la aplicación web', 'service': 'Manual de servicio de la aplicación web'},
+        'title': {'user': 'Manual de usuario de la aplicación web', 'service': 'Manual de servicio de la aplicación web',
+                  'start': 'Guía de primeros pasos'},
         'related': {
+            'start': 'FDX-HS-UM-002 Manual de usuario · FDX-HS-UM-004 Manual de usuario de la aplicación web',
             'user': 'FDX-HS-UM-001 Guía rápida · FDX-HS-UM-002 Manual de usuario · FDX-HS-UM-003 Diagrama de conexión de terminales',
             'service': 'FDX-HS-UM-004 Manual de usuario de la aplicación web · FDX-HS-UM-002 Manual de usuario'},
         'doc_info': 'Información del documento', 'document': 'Documento', 'product_l': 'Producto', 'version': 'Versión',
@@ -58,6 +63,16 @@ LANGS = {
     },
 }
 EDITIONS = {
+    'start': {
+        'code': 'FDX-HS-UM-006',
+        'files': [
+            'start/01-introduction.md',
+            'start/02-installation.md',
+            'start/03-operation.md',
+            'start/04-troubleshooting.md',
+        ],
+        'restricted': False,
+    },
     'user': {
         'code': 'FDX-HS-UM-004',
         'files': [

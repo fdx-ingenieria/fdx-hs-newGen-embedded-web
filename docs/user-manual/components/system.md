@@ -26,6 +26,9 @@ needed.
 In both options, if every sensor of the alarm stops reporting, the alarm stays active until one
 comes back. Press **Save** to apply; the change takes effect on the next measurement.
 
+When to choose each option: [Alarms when a sensor stops answering](../start/03-operation.md#alarm-hold)
+in the Getting Started Guide (FDX-HS-UM-006).
+
 ## Wi-Fi session
 
 Sets how long the Wi-Fi access point stays on, counted from the moment you press **Save**.

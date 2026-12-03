@@ -7,7 +7,8 @@ FDX-HS-CM. Están reservadas a instaladores y personal de servicio de FDX y no f
 de la documentación para el cliente: no entregue este documento junto con la unidad.
 
 La operación diaria y la configuración habitual se describen en el Manual de usuario de la
-aplicación web (FDX-HS-UM-004). Este documento cubre solamente lo que ese manual no incluye.
+aplicación web (FDX-HS-UM-004), y cómo mide y se comporta el HS en la Guía de primeros pasos (FDX-HS-UM-006). Este
+documento cubre solamente lo que esos documentos no incluyen.
 
 > **NOTE:** Las funciones de servicio pueden cambiar la forma en que la unidad mide, pausar el
 > monitoreo o restaurar la configuración de fábrica. Utilícelas solo siguiendo instrucciones de FDX.
@@ -44,7 +45,8 @@ los controles no modifica nada por sí mismo.
 
 ## Lista de verificación de puesta en marcha {#commissioning-checklist}
 
-Además de los pasos del Manual de usuario, un instalador habitualmente:
+Además de los pasos del Manual de usuario y de los [pasos de puesta en servicio](../start/02-installation.md#commissioning)
+de la Guía de primeros pasos (FDX-HS-UM-006), un instalador habitualmente:
 
 1. Configura el **Serial** de la unidad y verifica las antenas con **Detect antennas** ([RFID Config](../components/rfid-config.md#antenna-detection)).
 2. Selecciona el modo de funcionamiento **Manual** o **Auto** ([System](system.md#installation-mode-manual-auto)).
