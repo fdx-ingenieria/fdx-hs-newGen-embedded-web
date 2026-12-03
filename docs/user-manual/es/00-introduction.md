@@ -40,7 +40,7 @@ operación normal.
    `<serial>` es el número de serie del equipo. Utilice la contraseña Wi-Fi provista por FDX.
 3. Abra un navegador e ingrese a **`http://hs-<serial>.local`** (o **`http://192.168.10.1`**).
 
-El historial de temperaturas está en **Trends**, en el menú lateral.
+El historial de temperaturas está en **Trends**: el botón del gráfico al lado del botón de tema, o el menú lateral.
 
 ### Por Ethernet {#over-ethernet}
 

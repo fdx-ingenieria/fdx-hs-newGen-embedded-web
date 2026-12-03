@@ -20,6 +20,7 @@ From left to right:
 | Reader temperature | Temperature of the RFID reader chip, in °C (**–** until the first value arrives). When the reader gets hot the number turns amber (from 65 °C) or red (from 75 °C), and a notice at the top of every view says how often the unit measures now, for example **Reader hot (70 °C): measuring every 4 min instead of 2 to cool down.** The unit rests the reader 2 or 4 times longer between reads, so measurements and alarms arrive less often. It goes back to normal by itself 5 °C below each threshold. |
 | Connection indicator | Green: the page is receiving live data. Red: the connection was lost; the page keeps retrying on its own. |
 | Mode indicator | The current operating mode of the unit (see below). Hover it to read its name. |
+| Trends button | Opens the **Trends** page, the temperature history, like the **Trends** entry of the side menu. |
 | Theme button | Switches between the light and the dark theme (see [Light and dark theme](../00-introduction.md#light-and-dark-theme)). The choice is remembered by your browser. |
 
 ## Mode indicator

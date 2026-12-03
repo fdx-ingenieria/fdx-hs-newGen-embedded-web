@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { computed } from 'vue';
   import { useGlobalStore } from '@/stores/global';
-  import { MenuCloseIcon, MenuOpenIcon, ThermometerIcon } from '../icons';
+  import { MenuCloseIcon, MenuOpenIcon, ThermometerIcon, TrendIcon } from '../icons';
   import ModeIndicator from './ModeIndicator.vue';
   import ThemeToggle from './ThemeToggle.vue';
 
@@ -45,6 +45,12 @@
           <small v-if="hasTemp" class="text-ink-faint">°C</small>
         </div>
         <ModeIndicator />
+        <!-- Mirrors the HS config button next to the theme toggle on the trend page. -->
+        <a href="/trend/" aria-label="Trends" title="Trends"
+          class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-panel-soft text-ink-soft hover:bg-panel-strong hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent print:hidden"
+          data-test="trends-link">
+          <TrendIcon class="h-5 w-5" aria-hidden="true" />
+        </a>
         <ThemeToggle />
       </div>
     </div>
