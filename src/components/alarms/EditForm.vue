@@ -1,8 +1,8 @@
 <script setup lang="ts">
-  import { ref, Ref, watch } from 'vue';
+  import { computed, ref, Ref, watch } from 'vue';
   import { AlarmType, IAlarm, IAlarmField, isValidInteger, ReleFlag } from '@/commons';
   import { useGlobalStore } from '@/stores/global';
-  import { AlertIcon, PlusIcon, RemoveIcon } from '../icons';
+  import { AlertIcon, LoadingIcon, PlusIcon, RemoveIcon } from '../icons';
 
   const props = defineProps({
     alarm: {
@@ -14,9 +14,21 @@
   const globalStore = useGlobalStore()
   // force deep copy
   const localValue: Ref<IAlarm> = ref(JSON.parse(JSON.stringify(props.alarm)))
-  watch(props, () => localValue.value = JSON.parse(JSON.stringify(props.alarm)))
+  // Solo re-inicializar al cambiar de slot. props.alarm es el objeto vivo del store y el
+  // SSE le muta status/_sensors en in-place; sin esto cada evento pisaría lo que escribís.
+  watch(() => props.alarm.id, () => localValue.value = JSON.parse(JSON.stringify(props.alarm)))
 
   const HYSTERESIS_TYPE = 4
+  const RELAY_OPTIONS = ReleFlag.map((_, i) => i)
+
+  // Native pickers ignore display:none on <option>, so slot 0 and empty slots are filtered out.
+  const labelOptions = (type: 'equipment' | 'location') => computed(() =>
+    (globalStore.getAvailableLabels[type] ?? [])
+      .map((label: string, index: number) => ({ label, index }))
+      .filter(o => o.index > 0 && !!o.label)
+  )
+  const equipmentOptions = labelOptions('equipment')
+  const locationOptions = labelOptions('location')
 
   const validSetPoint = (value: number): boolean => {
     if (!isValidInteger(value)) return false
@@ -49,15 +61,19 @@
       && noRepeatedFields()
   }
 
-  const done = () => {
-    const { name, alarm_type, fields, relay_flag, set_point, reset_point } = localValue.value
-    props.alarm.name = name
-    props.alarm.alarm_type = alarm_type
-    props.alarm.fields = fields
-    props.alarm.relay_flag = relay_flag
-    props.alarm.set_point = set_point
-    props.alarm.reset_point = alarm_type === HYSTERESIS_TYPE ? reset_point : 0
+  const saving = ref(false)
+  const saveSlot = async () => {
+    saving.value = true
+    await globalStore.updateAlarm(localValue.value.id, localValue.value)
+    saving.value = false
+    emit('close')
+  }
 
+  const resetting = ref(false)
+  const resetSlot = async () => {
+    resetting.value = true
+    await globalStore.resetAlarm(localValue.value.id)
+    resetting.value = false
     emit('close')
   }
 
@@ -70,176 +86,137 @@
 </script>
 
 <template>
-  <div class="overflow-x-auto">
-    <h3 class="text-lg font-semibold text-gray-900 mb-4 border-b">
-      Edit alarm
+  <div class="desktop:overflow-x-auto">
+    <h3 class="mb-4 flex items-baseline gap-2 border-b border-line pb-2 text-lg font-semibold text-ink">
+      Alarm slot <span class="font-mono">{{ alarm.id }}</span>
     </h3>
-    <div class="grid gap-4 mb-4 p-1">
+    <div class="grid gap-5 mb-4 p-1">
       <div>
-        <label class="block mb-2 text-sm font-semibold text-gray-900">ID</label>
-        <input type="text" :value="alarm.id"
-          class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5"
-          disabled>
+        <label class="field-label" for="alarm-name">Name</label>
+        <input id="alarm-name" type="text" v-model="localValue.name" maxlength="20" class="input"
+          placeholder="e.g. Phase R overtemp">
+        <p v-show="!localValue.name" class="mt-1.5 text-sm text-crit">Give the alarm a name to save it.</p>
       </div>
+
       <div>
-        <label class="block mb-2 text-sm font-semibold text-gray-900">Name</label>
-        <input type="text"
-          v-model="localValue.name"
-          maxlength="20"
-          class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5">
-        <p v-show="!localValue.name" class="mt-2 text-sm text-red-600">
-          <span class="font-semibold">Oops!</span> This is required!
-        </p>
-      </div>
-      <div>
-        <label class="block mb-2 text-sm font-semibold text-gray-900">Function</label>
-        <select v-model="localValue.alarm_type"
-          class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5">
-          <option v-for="(item, index) in AlarmType" :value="index">{{ item }}</option>
+        <label class="field-label" for="alarm-function">Function</label>
+        <select id="alarm-function" v-model="localValue.alarm_type" class="input">
+          <option v-for="(item, index) in AlarmType" :value="index">{{ index ? item : 'Not set (alarm off)' }}</option>
         </select>
-        <p v-show="!localValue.alarm_type" class="mt-2 text-sm text-orange-600"><span
-            class="font-semibold">Warning:</span> The alarm will remain deactivated.</p>
-        <p v-show="localValue.alarm_type === HYSTERESIS_TYPE" class="mt-2 text-sm text-gray-500">
-          ON/OFF control with hysteresis (two set points).
-        </p>
+        <p v-show="!localValue.alarm_type" class="mt-1.5 text-sm text-warn">The alarm stays off until a function is chosen.</p>
       </div>
-      <div v-if="localValue.alarm_type !== HYSTERESIS_TYPE">
-        <label class="block mb-2 text-sm font-semibold text-gray-900">Set Point</label>
-        <div class="relative">
-          <input class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 pr-10"
-            type="number"
-            min="-40"
-            max="120"
-            step="1"
-            v-model.number="localValue.set_point"
-            placeholder="Set point value">
-          <span class="absolute inset-y-0 right-3 flex items-center text-sm text-gray-400">°C</span>
-        </div>
-        <p v-show="!validSetPoint(localValue.set_point)" class="mt-2 text-sm text-red-600"><span class="font-semibold">Oops!</span> This value should be between -40 and 120.</p>
-      </div>
+
+      <!-- Hysteresis: low to high, left to right, like a scale. -->
       <div v-if="localValue.alarm_type === HYSTERESIS_TYPE">
+        <div class="mb-3 flex h-9 overflow-hidden rounded-lg border border-line text-xs font-semibold" aria-hidden="true">
+          <span class="flex flex-1 items-center justify-center bg-panel-soft text-ink-soft">Off</span>
+          <span class="flex flex-1 items-center justify-center border-x border-dashed border-line bg-warn-soft text-warn">Holds state</span>
+          <span class="flex flex-1 items-center justify-center bg-crit-soft text-crit">On</span>
+        </div>
+        <div class="relative -mt-2 mb-3 h-4 font-mono text-xs text-ink-soft" aria-hidden="true">
+          <span class="absolute left-1/3 -translate-x-1/2">{{ localValue.reset_point }} °C</span>
+          <span class="absolute left-2/3 -translate-x-1/2">{{ localValue.set_point }} °C</span>
+        </div>
         <div class="grid grid-cols-2 gap-4">
           <div>
-            <label class="block mb-2 text-sm font-semibold text-gray-900">Activation Set Point (ON)</label>
+            <label class="field-label" for="alarm-reset">Off below</label>
             <div class="relative">
-              <input class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 pr-10"
-                type="number"
-                min="-40"
-                max="120"
-                step="1"
-                v-model.number="localValue.set_point"
-                placeholder="ON value">
-              <span class="absolute inset-y-0 right-3 flex items-center text-sm text-gray-400">°C</span>
+              <input id="alarm-reset" class="input pr-10" type="number" min="-40" max="120" step="1"
+                v-model.number="localValue.reset_point">
+              <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-ink-faint">°C</span>
             </div>
-            <p class="mt-1 text-xs text-gray-400">Relay activates when value is greater than this set point.</p>
-            <p v-show="!validSetPoint(localValue.set_point)" class="mt-1 text-sm text-red-600"><span class="font-semibold">Oops!</span> Must be between -40 and 120.</p>
           </div>
           <div>
-            <label class="block mb-2 text-sm font-semibold text-gray-900">Deactivation Set Point (OFF)</label>
+            <label class="field-label" for="alarm-set">On above</label>
             <div class="relative">
-              <input class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 pr-10"
-                type="number"
-                min="-40"
-                max="120"
-                step="1"
-                v-model.number="localValue.reset_point"
-                placeholder="OFF value">
-              <span class="absolute inset-y-0 right-3 flex items-center text-sm text-gray-400">°C</span>
+              <input id="alarm-set" class="input pr-10" type="number" min="-40" max="120" step="1"
+                v-model.number="localValue.set_point">
+              <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-ink-faint">°C</span>
             </div>
-            <p class="mt-1 text-xs text-gray-400">Relay deactivates when value is lower than this set point.</p>
-            <p v-show="!validResetPoint(localValue.reset_point, localValue.set_point)" class="mt-1 text-sm text-red-600"><span class="font-semibold">Oops!</span> Must be below the ON set point.</p>
           </div>
         </div>
-        <div v-show="!validResetPoint(localValue.reset_point, localValue.set_point) && validSetPoint(localValue.set_point) && validSetPoint(localValue.reset_point)"
-          class="mt-3 flex items-center gap-2 p-3 text-sm text-orange-800 rounded-lg bg-orange-50 border border-orange-200">
-          <span class="font-semibold">⚠ Warning:</span> OFF set point must be lower than ON set point.
-        </div>
-        <div v-show="validResetPoint(localValue.reset_point, localValue.set_point)"
-          class="mt-3 flex items-center gap-2 p-3 text-sm text-blue-800 rounded-lg bg-blue-50 border border-blue-200">
-          ℹ Hysteresis: {{ localValue.set_point - localValue.reset_point }} °C
-        </div>
+        <p v-if="!validSetPoint(localValue.set_point) || !validSetPoint(localValue.reset_point)" class="mt-2 text-sm text-crit">
+          Both values must be between -40 and 120 °C.
+        </p>
+        <p v-else-if="!validResetPoint(localValue.reset_point, localValue.set_point)" class="mt-2 text-sm text-crit">
+          "Off below" must be lower than "On above".
+        </p>
+        <p v-else class="mt-2 text-sm text-ink-soft">
+          The relay turns on above {{ localValue.set_point }} °C and stays on until the temperature drops below
+          {{ localValue.reset_point }} °C ({{ localValue.set_point - localValue.reset_point }} °C band).
+        </p>
       </div>
-      <div>
-        <label class="block mb-2 text-sm font-semibold text-gray-900">Rele</label>
-        <select v-model="localValue.relay_flag"
-          class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5">
-          <option v-for="(item, index) in ReleFlag" :value="index">{{ item }}</option>
-        </select>
-      </div>
-      <div>
-        <label class="block mb-2 text-sm font-semibold text-gray-900">Fields</label>
 
-        <div class="relative overflow-x-auto shadow-md sm:rounded-lg">
-          <table class="w-full text-sm text-left text-gray-500">
-            <thead class="text-xs text-gray-700 uppercase bg-gray-50">
-              <tr>
-                <th scope="col" class="px-2 py-3">#</th>
-                <th scope="col" class="px-2 py-3">Equipment</th>
-                <th scope="col" class="px-2 py-3">Location</th>
-                <th scope="col" class="px-2 py-3"></th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="(field, index) in localValue.fields" class="bg-white border-b">
-                <th scope="row" class="px-2 py-2 font-medium text-gray-900 whitespace-nowrap">
-                  {{ index + 1 }}
-                </th>
-                <td class="px-2 py-2">
-                  <select v-model="field.equipment"
-                    class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-1.5">
-                    <option v-for="(item, index) in globalStore.getAvailableLabels.equipment" :value="index" :class="{'hidden': !index || !item}">{{ item }}</option>
-                  </select>
-                </td>
-                <td class="px-2 py-2">
-                  <select v-model="field.location"
-                    class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-1.5">
-                    <option v-for="(item, index) in globalStore.getAvailableLabels.location" :value="index" :class="{'hidden': !index || !item }">{{ item }}</option>
-                  </select>
-                </td>
-                <td class="px-1 py-2">
-                  <button class="text-red-600 disabled:opacity-50 hover:text-red-700 hover:scale-125 flex font-semibold px-1 py-1 focus:outline-none"
-                    @click="removeFieldRow(index)"
-                    type="button">
-                    <RemoveIcon class="w-5" />
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-            <tfoot>
-              <tr v-if="!noRepeatedFields()" class="bg-red-200">
-                <td colspan="4" class="px-2 py-2">
-                  <div class="flex items-centr text-sm text-red-600">
-                    <AlertIcon class="w-4 mr-1" />
-                    Oops, duplicate fields! Please fix them before saving.
-                  </div>
-                </td>
-              </tr>
-              <tr>
-                <td colspan="4" class="px-2 py-2">
-                  <button class="text-white flex items-center disabled:opacity-50 mx-auto bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-semibold rounded-lg text-sm px-5 py-1.5 my-2 focus:outline-none"
-                    @click="addFieldRow()"
-                    :disabled="!noRepeatedFields()"
-                    type="button">
-                    <PlusIcon class="w-5 mr-1" />
-                    Add new row
-                  </button>
-                </td>
-              </tr>
-            </tfoot>
-          </table>
+      <div v-else-if="localValue.alarm_type">
+        <label class="field-label" for="alarm-setpoint">Set point</label>
+        <div class="relative sm:w-1/2">
+          <input id="alarm-setpoint" class="input pr-10" type="number" min="-40" max="120" step="1"
+            v-model.number="localValue.set_point">
+          <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-ink-faint">°C</span>
         </div>
+        <p v-show="!validSetPoint(localValue.set_point)" class="mt-1.5 text-sm text-crit">Must be between -40 and 120 °C.</p>
+      </div>
+
+      <div>
+        <span class="field-label" id="alarm-relay-label">Relay</span>
+        <div class="grid grid-cols-3 gap-1 rounded-lg border border-line bg-panel-soft p-1" role="radiogroup" aria-labelledby="alarm-relay-label">
+          <button v-for="index in RELAY_OPTIONS" :key="index" type="button" role="radio"
+            :aria-checked="localValue.relay_flag === index"
+            class="rounded-md py-2 text-sm font-semibold [@media(pointer:coarse)]:py-2.5"
+            :class="localValue.relay_flag === index ? 'bg-panel text-ink shadow-sm ring-1 ring-line' : 'text-ink-faint hover:text-ink'"
+            @click="localValue.relay_flag = index">
+            {{ index ? `Relay ${index}` : 'No relay' }}
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <span class="field-label">Locations watched</span>
+        <ul class="space-y-2">
+          <li v-for="(field, index) in localValue.fields" :key="index" class="flex items-center gap-2">
+            <select v-model="field.equipment" class="input min-w-0 flex-1" :aria-label="`Equipment of location ${index + 1}`">
+              <option :value="undefined" disabled>Equipment</option>
+              <option v-for="o in equipmentOptions" :key="o.index" :value="o.index">{{ o.label }}</option>
+            </select>
+            <select v-model="field.location" class="input min-w-0 flex-1" :aria-label="`Location ${index + 1}`">
+              <option :value="undefined" disabled>Location</option>
+              <option v-for="o in locationOptions" :key="o.index" :value="o.index">{{ o.label }}</option>
+            </select>
+            <button type="button" @click="removeFieldRow(index)" :aria-label="`Remove location ${index + 1}`"
+              class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-ink-faint hover:bg-crit-soft hover:text-crit [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11">
+              <RemoveIcon class="w-5" />
+            </button>
+          </li>
+        </ul>
+        <p v-if="!localValue.fields.length" class="text-sm text-ink-faint">No locations yet: the alarm cannot trigger.</p>
+        <p v-if="!noRepeatedFields()" class="mt-2 flex items-center text-sm text-crit">
+          <AlertIcon class="mr-1 w-4" /> The same location is listed twice.
+        </p>
+        <p v-else-if="!validFields(localValue.fields)" class="mt-2 text-sm text-crit">Pick equipment and location on every row.</p>
+        <button type="button" class="btn-ghost mt-2" @click="addFieldRow()" :disabled="!noRepeatedFields()">
+          <PlusIcon class="w-5" /> Add location
+        </button>
       </div>
     </div>
-    <div class="flex items-center space-x-4">
-      <button class="text-white flex items-center disabled:opacity-50 bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-semibold rounded-lg text-sm px-5 py-1.5 mb-2 focus:outline-none"
-        @click="done()"
-        :disabled="!isComplete()"
+    <div class="flex items-center space-x-4 mobile:sticky mobile:bottom-0 mobile:-mx-4 mobile:-mb-6 mobile:border-t mobile:border-line mobile:bg-panel mobile:px-4 mobile:pb-4 mobile:pt-3">
+      <button class="btn-primary mb-2"
+        @click="saveSlot()"
+        :disabled="!isComplete() || saving"
         type="button">
-          Done
+        <LoadingIcon v-if="saving" class="w-4 h-4 animate-spin fill-transparent mr-1" />
+        Save
       </button>
-      <button class="text-gray-900 bg-white border disabled:opacity-50 border-gray-300 focus:outline-none hover:bg-gray-100 focus:ring-4 focus:ring-gray-200 font-semibold rounded-lg text-sm px-5 py-1.5 mb-2"
+      <button class="btn-ghost mb-2"
         @click="emit('close')"
         type="button">Cancel</button>
+      <button v-if="localValue.alarm_type !== 0"
+        class="btn-danger mb-2 ml-auto"
+        @click="resetSlot()"
+        :disabled="resetting"
+        type="button">
+        <LoadingIcon v-if="resetting" class="w-4 h-4 animate-spin fill-transparent mr-1" />
+        Reset slot
+      </button>
     </div>
   </div>
 </template>

@@ -1,37 +1,42 @@
 <script setup lang="ts">
   import { ISensorData, SensorQuality } from '@/commons';
-  import { PropType } from 'vue';
+  import { PropType, computed } from 'vue';
+  import { useGlobalStore } from '@/stores/global';
+  import SignalBars from './SignalBars.vue';
 
- defineProps({
+  const props = defineProps({
     sensorData: {
       type: Object as PropType<ISensorData>,
       required: true
-    }
+    },
+    stacked: { type: Boolean, default: false },
   })
 
-  const getQualityClass = (quality: SensorQuality | undefined): string => {
-    const classMap: Record<SensorQuality, string> = {
-      [SensorQuality.OUT_OF_SERVICE]: 'bg-red-100 text-red-800',
-      [SensorQuality.BAD]: 'bg-yellow-100 text-yellow-800',
-      [SensorQuality.REGULAR]: 'bg-indigo-100 text-indigo-800',
-      [SensorQuality.GOOD]: 'bg-blue-100 text-blue-800',
-      [SensorQuality.EXCELLENT]: 'bg-green-100 text-green-800'
-    };
-
-    return quality
-      ? classMap[quality]
-      : '';
+  // Discovery windows hold about one round, so quality says nothing there: show the signal meter instead.
+  // Outside discovery quality is just its colored word; bars would read as signal strength.
+  const QUALITY_CLASS: Record<SensorQuality, string> = {
+    [SensorQuality.OUT_OF_SERVICE]: 'text-crit',
+    [SensorQuality.BAD]: 'text-warn',
+    [SensorQuality.REGULAR]: 'text-ink-soft',
+    [SensorQuality.GOOD]: 'text-info',
+    [SensorQuality.EXCELLENT]: 'text-ok',
   };
+
+  const globalStore = useGlobalStore()
+  const bySignal = computed(() => globalStore.getDiscoveryModeOn)
+  const qualityClass = computed(() => (props.sensorData.quality && QUALITY_CLASS[props.sensorData.quality]) || 'text-ink-faint')
+  // Out of service means no reading this window: its RSSI is a 0 placeholder, not a signal.
+  const notRead = computed(() => props.sensorData.quality === SensorQuality.OUT_OF_SERVICE)
 </script>
 
 <template>
-  <span class="text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full relative"
-    :class="getQualityClass(sensorData.quality)">
-    {{ sensorData.quality }}
-    <small class="absolute -top-3 -right-2 rounded-full px-1 py-0.5"
-      :class="getQualityClass(sensorData.quality)" title="RSSI">
-      {{ sensorData.rssi }}
-    </small>
+  <!-- stacked: two left-aligned lines like the other table columns; inline: one line for cards. -->
+  <span class="whitespace-nowrap" :class="stacked ? 'flex flex-col items-start gap-0.5' : 'inline-flex items-baseline gap-1.5'">
+    <span v-if="bySignal && notRead" class="text-xs font-semibold text-ink-faint" title="Not read in the last discovery window">Not read</span>
+    <SignalBars v-else-if="bySignal" :rssi="sensorData.rssi" :show-dbm="false" />
+    <span v-else class="text-xs font-semibold" :class="qualityClass"
+      :title="`Read quality: ${sensorData.quality ?? 'Unknown'}, RSSI ${sensorData.rssi} dBm`">{{ sensorData.quality }}</span>
+    <span v-if="!notRead" class="font-mono text-xs text-ink-faint">{{ sensorData.rssi }} dBm</span>
   </span>
 </template>
 
