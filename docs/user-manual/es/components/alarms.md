@@ -23,7 +23,7 @@ Relé 1 o el Relé 2. El número junto al título muestra los slots en uso sobre
 | **Locations** | Pares equipo · ubicación vigilados por la alarma. |
 
 Las alarmas disparadas se resaltan en rojo. Use **Search** para filtrar por nombre, función o relé.
-En los teléfonos, las alarmas en uso se muestran como tarjetas, con su función, punto de consigna,
+En los teléfonos, las alarmas en uso se muestran como tarjetas, con su función, set point,
 relé y ubicaciones; una alarma activa tiene una tarjeta roja con un indicador **Alarm**. Los slots
 sin uso se muestran como una tira de números debajo de las tarjetas: toque uno para configurarlo.
 Al tocar una tarjeta, el editor se abre en pantalla completa.
@@ -52,7 +52,7 @@ Una alarma sin ubicaciones no puede dispararse.
 
 Botones:
 
-- **Save**: guarda el slot. Se habilita cuando el nombre, los puntos de consigna y las ubicaciones son válidos.
+- **Save**: guarda el slot. Se habilita cuando el nombre, los set points y las ubicaciones son válidos.
 - **Cancel**: cierra el panel sin guardar.
 - **Reset slot**: vacía el slot.
 
@@ -63,12 +63,12 @@ promedios de la última ventana de medición.
 
 | Función | Dispara un sensor cuando |
 |----------|------------------------|
-| **Absolute** | Su temperatura supera el punto de consigna. |
-| **Unbalance** | Su temperatura difiere del promedio de los sensores vigilados en más que el punto de consigna (por encima o por debajo). |
-| **Dispersion** | Su temperatura supera la del sensor vigilado más frío más el punto de consigna. |
+| **Absolute** | Su temperatura supera el set point. |
+| **Unbalance** | Su temperatura difiere del promedio de los sensores vigilados en más que el set point (por encima o por debajo). |
+| **Dispersion** | Su temperatura supera la del sensor vigilado más frío más el set point. |
 | **Hysteresis** | La alarma se activa cuando un sensor supera **On above** y permanece activa hasta que todos los sensores vigilados bajan de **Off below**. Entre ambos valores mantiene su estado, lo que evita el accionamiento intermitente del relé alrededor de un único umbral. **Off below** debe ser menor que **On above**. |
 
-Ejemplo: una alarma **Unbalance** con punto de consigna de 10 °C sobre una ubicación con tres
+Ejemplo: una alarma **Unbalance** con set point de 10 °C sobre una ubicación con tres
 sensores se dispara cuando uno de ellos está 10 °C más caliente o más frío que el promedio de los tres.
 
 Cuando un sensor que disparó una alarma deja de reportar, la alarma permanece activa hasta que ese

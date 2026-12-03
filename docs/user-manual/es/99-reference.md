@@ -36,7 +36,7 @@ Un tag que no se leyó en la última ventana de descubrimiento muestra **Not rea
 | Sensores configurados | 50 |
 | Slots de alarma | 20 (0 a 19) |
 | Nombre de etiqueta | 20 caracteres |
-| Punto de consigna de alarma | -40 a 120 °C, números enteros |
+| Set point de alarma | -40 a 120 °C, números enteros |
 | Dirección Modbus | 1 a 247 |
 | Sesión Wi-Fi | 1 a 1440 minutos (60 por defecto) |
 

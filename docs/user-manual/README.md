@@ -135,7 +135,7 @@ python3 build-pdf.py --edition user --lang es --version v1.0.0-rc1 --out FDX-HS-
 `es/99-reference.md`) with the Spanish translation; screenshots are shared from `images/`. Rules:
 
 - Formal neutral Spanish ("usted"), the glossary of the existing Spanish FDX-HS manuals
-  (equipo / ubicación / posición, punto de consigna, relé, modo de descubrimiento).
+  (equipo / ubicación / posición, set point, relé, modo de descubrimiento).
 - The interface is in English: bold UI strings stay in English exactly as on screen.
 - Every heading keeps the explicit id of the English heading (`## Sesión Wi-Fi {#wi-fi-session}`),
   so links and anchors are the same in both languages.
