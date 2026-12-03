@@ -70,7 +70,8 @@ last measurement window.
 Example: an **Unbalance** alarm with set point 10 °C on a location with three sensors triggers
 when one of them runs 10 °C hotter or cooler than the average of the three.
 
-When a sensor that triggered an alarm stops reporting, the alarm stays active for a hold time
-(30 minutes by default). If every sensor of the alarm stops reporting, the alarm stays active
-until one of them comes back, so a sensor that overheats until it loses signal never clears its
-alarm by itself.
+When a sensor that triggered an alarm stops reporting, the alarm stays active until that sensor
+reports again, or for a hold time if you choose one in
+[System > Out-of-service sensors](system.md#out-of-service-sensors). If every sensor of the alarm
+stops reporting, the alarm stays active until one of them comes back, so a sensor that overheats
+until it loses signal never clears its alarm by itself.

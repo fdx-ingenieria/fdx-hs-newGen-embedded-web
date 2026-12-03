@@ -71,7 +71,8 @@ promedios de la última ventana de medición.
 Ejemplo: una alarma **Unbalance** con punto de consigna de 10 °C sobre una ubicación con tres
 sensores se dispara cuando uno de ellos está 10 °C más caliente o más frío que el promedio de los tres.
 
-Cuando un sensor que disparó una alarma deja de reportar, la alarma permanece activa durante un
-tiempo de retención (30 minutos por defecto). Si todos los sensores de la alarma dejan de reportar,
-la alarma permanece activa hasta que alguno de ellos vuelva, de modo que un sensor que se
-sobrecalienta hasta perder la señal nunca borra su alarma por sí solo.
+Cuando un sensor que disparó una alarma deja de reportar, la alarma permanece activa hasta que ese
+sensor vuelva a reportar, o durante un tiempo de retención si se elige uno en
+[System > Sensores fuera de servicio](system.md#out-of-service-sensors). Si todos los sensores de la
+alarma dejan de reportar, la alarma permanece activa hasta que alguno de ellos vuelva, de modo que
+un sensor que se sobrecalienta hasta perder la señal nunca borra su alarma por sí solo.
