@@ -28,7 +28,7 @@ se modifica nada.
 
 | Campo | Rango | Descripción |
 |-------|-------|-------------|
-| **Serial** | Hasta 8 caracteres | Número de serie de la unidad. También da nombre a la red Wi-Fi (`fdx-hs-<serial>`). |
+| **Serial** | Hasta 8 caracteres | Número de serie de la unidad. También da nombre a la red Wi-Fi y a la dirección del equipo: el número de serie 5000 da la red `fdx-hs-5000` y la dirección `fdx-hs-5000.local`. |
 
 **Save** en la tarjeta **System** guarda solo el número de serie.
 

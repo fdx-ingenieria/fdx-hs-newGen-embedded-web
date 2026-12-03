@@ -43,7 +43,8 @@ Un tag que no se leyó en la última ventana de descubrimiento muestra **Not rea
 
 | Síntoma | Verificación |
 |---------|-------|
-| La página no carga | Su dispositivo está conectado a la red `fdx-hs-<serial>` y abrió `http://192.168.10.1`. El punto de acceso Wi-Fi puede haberse apagado: mantenga presionado el botón Wi-Fi hasta que se encienda el LED azul **WIFI**. |
+| La página no carga | Su dispositivo está conectado a la red Wi-Fi del equipo (**fdx-hs-** y su número de serie, por ejemplo `fdx-hs-5000`) y abrió `http://192.168.10.1`. El punto de acceso Wi-Fi puede haberse apagado: mantenga presionado el botón Wi-Fi hasta que se encienda el LED azul **WIFI**. |
+| No abre nada por Ethernet | Su computadora toma la dirección automáticamente (DHCP) y recibió una entre `192.168.20.100` y `192.168.20.200`. Ingrese a `http://192.168.20.1`. El puerto no debe estar en una red que tenga su propio servidor DHCP. |
 | Ícono de conexión rojo en la barra superior | Se perdió la conexión. La página reintenta por sí sola. Si no se recupera, verifique la conexión Wi-Fi. |
 | **Reader hot: measuring every ... instead of ...** | El lector está caliente y el equipo lo frena para enfriarlo. Las mediciones y las alarmas llegan 2 o 4 veces menos seguido. Verifique que el equipo esté a la sombra y ventilado. |
 | Banner rojo del lector RFID en todas las vistas | El lector RFID o sus antenas no funcionan: revise los cables de antena. El equipo reintenta automáticamente. |

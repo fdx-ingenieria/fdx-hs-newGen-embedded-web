@@ -43,7 +43,8 @@ A tag that was not read in the last discovery window shows **Not read**.
 
 | Symptom | Check |
 |---------|-------|
-| The page does not load | Your device is connected to the `fdx-hs-<serial>` network and you opened `http://192.168.10.1`. The access point may have turned off: hold the Wi-Fi button until the blue **WIFI** LED turns on. |
+| The page does not load | Your device is connected to the Wi-Fi network of the unit (**fdx-hs-** and its serial number, for example `fdx-hs-5000`) and you opened `http://192.168.10.1`. The access point may have turned off: hold the Wi-Fi button until the blue **WIFI** LED turns on. |
+| Nothing opens over Ethernet | Your computer takes its address automatically (DHCP) and received one between `192.168.20.100` and `192.168.20.200`. Open `http://192.168.20.1`. The port must not be on a network that has its own DHCP server. |
 | Red connection icon in the top bar | The connection was lost. The page retries on its own. If it does not recover, check the Wi-Fi connection. |
 | **Reader hot: measuring every ... instead of ...** | The reader is hot and the unit slows it down to cool it. Measurements and alarms arrive 2 or 4 times less often. Check that the unit is shaded and ventilated. |
 | Red reader banner on every view | The reader or its antennas do not work: check the antenna cables. The unit retries automatically. |

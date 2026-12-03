@@ -36,25 +36,43 @@ operación normal.
 1. Mantenga presionado el botón Wi-Fi del HS hasta que se encienda el LED azul marcado como
    **WIFI** en la carcasa (unos **5 segundos**). Con el LED encendido, el punto de acceso y la
    aplicación web están disponibles.
-2. En su computadora o teléfono, conéctese a la red Wi-Fi **`fdx-hs-<serial>`**, donde
-   `<serial>` es el número de serie del equipo. Utilice la contraseña Wi-Fi provista por FDX.
-3. Abra un navegador e ingrese a **`http://hs-<serial>.local`** (o **`http://192.168.10.1`**).
+2. En su computadora o teléfono, conéctese a la red Wi-Fi del equipo. Su nombre es **fdx-hs-**
+   seguido del número de serie del equipo: por ejemplo, el equipo con número de serie 5000 es
+   **`fdx-hs-5000`**. Utilice la contraseña Wi-Fi provista por FDX.
+3. Abra un navegador e ingrese al mismo nombre seguido de **.local**, en el ejemplo
+   **`http://fdx-hs-5000.local`** (o **`http://192.168.10.1`**).
 
 El historial de temperaturas está en **Trends**: el botón del gráfico al lado del botón de tema, o el menú lateral (ver [Trends](components/trends.md)).
 
 ### Por Ethernet {#over-ethernet}
 
-Con el equipo conectado a la red de la planta, ingrese a **`http://hs-<serial>.local`** o a la
-dirección IP que la red le asigna al equipo. No hace falta presionar el botón: se abre la página
-**Trends**, con el historial de temperaturas. Para modificar la configuración, seleccione **HS
+El puerto Ethernet del HS tiene una dirección fija, **`192.168.20.1`**, y funciona como servidor
+DHCP: la computadora que se conecta a él recibe sola una dirección entre `192.168.20.100` y
+`192.168.20.200`, sin configurar nada (deje la configuración de red de la computadora en
+automático). Conecte la computadora al puerto, directamente o a través de un switch, e ingrese a
+el nombre del equipo, por ejemplo **`http://fdx-hs-5000.local`**, o a **`http://192.168.20.1`**. No hace falta presionar el botón: se
+abre la página **Trends**, con el historial de temperaturas. Para modificar la configuración, seleccione **HS
 config** arriba a la derecha: enciende el punto de acceso por sí mismo y abre la aplicación web a
 los pocos segundos. La sesión dura lo mismo que una iniciada con el botón.
 
 Un equipo nuevo muestra **The HS is not set up yet** en la página Trends: primero registre los
 sensores con **Open the HS config**.
 
-El nombre `.local` funciona en Windows 10 o posterior, macOS, iOS y Linux. En algunos teléfonos
-Android no funciona; use la dirección IP en su lugar.
+> **WARNING:** No conecte el puerto Ethernet a una red que ya tenga un servidor DHCP, como la
+> mayoría de las redes de planta y de oficina. El HS también les asignaría direcciones a las
+> computadoras de esa red.
+
+| Conexión | Dirección del HS | Dirección que recibe su computadora |
+|----------|------------------|-------------------------------------|
+| Wi-Fi | `192.168.10.1` | `192.168.10.100` a `192.168.10.200` |
+| Ethernet | `192.168.20.1` | `192.168.20.100` a `192.168.20.200` |
+
+El HS también anuncia su nombre, por ejemplo `fdx-hs-5000.local`, en ambas conexiones (mDNS), así que no hace
+falta conocer su dirección. El nombre `.local` funciona en Windows 10 o posterior, macOS, iOS y
+Linux. En algunos teléfonos Android no funciona; use la dirección IP en su lugar.
+
+> **NOTE:** En esta versión la dirección Ethernet es fija. Está previsto que una versión posterior
+> permita configurarla, o que el HS tome su dirección de la red de planta (cliente DHCP).
 
 El punto de acceso se apaga automáticamente después de **60 minutos**. Puede modificar este tiempo
 para la sesión actual en [System > Wi-Fi session](components/system.md#wi-fi-session). Cuando el

@@ -26,7 +26,7 @@ changed.
 
 | Field | Range | Description |
 |-------|-------|-------------|
-| **Serial** | Up to 8 characters | Serial number of the unit. It also names the Wi-Fi network (`fdx-hs-<serial>`). |
+| **Serial** | Up to 8 characters | Serial number of the unit. It also names the Wi-Fi network and the address of the unit: serial 5000 gives the network `fdx-hs-5000` and the address `fdx-hs-5000.local`. |
 
 **Save** in the **System** card saves the serial number only.
 

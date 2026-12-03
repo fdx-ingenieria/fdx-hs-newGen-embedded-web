@@ -33,16 +33,22 @@ The HS publishes its own Wi-Fi access point. The access point is off during norm
 1. Press and hold the Wi-Fi button of the HS until the blue LED marked **WIFI** on the enclosure
    turns on (about **5 seconds**). The LED on means the access point and the web application are
    ready.
-2. On your computer or phone, connect to the Wi-Fi network **`fdx-hs-<serial>`**, where
-   `<serial>` is the serial number of the unit. Use the Wi-Fi password supplied by FDX.
-3. Open a browser and go to **`http://hs-<serial>.local`** (or **`http://192.168.10.1`**).
+2. On your computer or phone, connect to the Wi-Fi network of the unit. Its name is **fdx-hs-**
+   followed by the serial number of the unit: for example, the unit with serial number 5000 is
+   **`fdx-hs-5000`**. Use the Wi-Fi password supplied by FDX.
+3. Open a browser and go to the same name followed by **.local**, in the example
+   **`http://fdx-hs-5000.local`** (or **`http://192.168.10.1`**).
 
 The temperature history is in **Trends**: the chart button next to the theme button, or the side menu (see [Trends](components/trends.md)).
 
 ### Over Ethernet
 
-When the unit is connected to the plant network, open **`http://hs-<serial>.local`** or the IP
-address the network gives the unit. No button press is needed: the **Trends** page opens, with the
+The Ethernet port of the HS has a fixed address, **`192.168.20.1`**, and works as a DHCP server: a
+computer connected to it gets an address between `192.168.20.100` and `192.168.20.200` by itself,
+with no setup (leave the network settings of the computer on automatic). Connect the computer to
+the port, directly or through a switch, and open the name of the unit, for example
+**`http://fdx-hs-5000.local`**, or
+**`http://192.168.20.1`**. No button press is needed: the **Trends** page opens, with the
 temperature history. To change the configuration, select **HS config** at the top right: it turns
 on the access point by itself and opens the web application after a few seconds. The session lasts
 as long as one started with the button.
@@ -50,8 +56,21 @@ as long as one started with the button.
 A new unit shows **The HS is not set up yet** on the Trends page: register the sensors first with
 **Open the HS config**.
 
-The `.local` name works on Windows 10 or later, macOS, iOS and Linux. On some Android phones it
-does not; use the IP address instead.
+> **WARNING:** Do not connect the Ethernet port to a network that already has a DHCP server, as
+> most plant and office networks do. The HS would also hand out addresses to the computers of that
+> network.
+
+| Connection | Address of the HS | Address your computer gets |
+|------------|-------------------|----------------------------|
+| Wi-Fi | `192.168.10.1` | `192.168.10.100` to `192.168.10.200` |
+| Ethernet | `192.168.20.1` | `192.168.20.100` to `192.168.20.200` |
+
+The HS also announces its name, for example `fdx-hs-5000.local`, on both connections (mDNS), so you do not need
+to know its address. The `.local` name works on Windows 10 or later, macOS, iOS and Linux. On some
+Android phones it does not; use the IP address instead.
+
+> **NOTE:** The Ethernet address is fixed in this version. A later version is planned to make it
+> configurable, or to let the HS take its address from the plant network (DHCP client).
 
 The access point turns itself off after **60 minutes**. You can change this time for the current
 session in [System > Wi-Fi session](components/system.md#wi-fi-session). When the access point
