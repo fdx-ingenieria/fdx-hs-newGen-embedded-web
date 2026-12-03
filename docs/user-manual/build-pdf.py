@@ -22,7 +22,7 @@ import markdown
 HERE = os.path.dirname(os.path.abspath(__file__))
 LANGS = {
     'en': {
-        'product': 'FDX-HS-CM', 'site': 'fdx.systems',
+        'product': 'FDX-HS-CM', 'site': 'fdx-ingenieria.com',
         'title': {'user': 'Web Application User Manual', 'service': 'Web Application Service Manual',
                   'start': 'Getting Started Guide'},
         'related': {
@@ -244,9 +244,10 @@ figure { margin: 3mm 0 5mm; page-break-inside: avoid; text-align: center; }
 figure img { max-width: 100%%; max-height: 90mm; border: 1px solid #d0d0d0; border-radius: 1.5mm; box-shadow: 0 1mm 3mm rgba(9,1,59,.12); }
 figure.portrait img { max-height: 75mm; }
 figcaption { font-size: 8pt; color: #7a7a7a; margin-top: 1.5mm; font-style: italic; }
-.callout { display: flex; gap: 3mm; border-left: 4px solid var(--navy); background: #f1f0f7; padding: 2.5mm 3.5mm; margin: 3mm 0 4mm; page-break-inside: avoid; }
+.callout { display: flex; gap: 4mm; border-left: 4px solid var(--navy); background: #f1f0f7; padding: 2.5mm 3.5mm; margin: 3mm 0 4mm; page-break-inside: avoid; }
 .callout.warning { border-left-color: var(--red); background: #fff1f1; }
-.callout-label { font-weight: 700; font-size: 8pt; letter-spacing: .06em; color: var(--navy); min-width: 17mm; padding-top: 0.4mm; }
+.callout-label { flex: 0 0 auto; font-weight: 700; font-size: 8pt; letter-spacing: .06em; color: var(--navy); min-width: 17mm; padding-top: 0.4mm; white-space: nowrap; }
+.callout > div:last-child { flex: 1 1 auto; min-width: 0; }
 .callout.warning .callout-label { color: var(--red); }
 .conv td:first-child { width: 30mm; }
 """
