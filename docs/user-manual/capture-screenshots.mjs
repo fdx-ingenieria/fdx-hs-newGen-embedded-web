@@ -89,7 +89,8 @@ if (want('dark')) {
 if (want('system')) {
   await go('/configuration/system'); await shot('system-user')
   await adminGesture('div.card', 'System'); await sleep(800); await shot('system-admin')
-  await scrollTo('div.card:nth-of-type(3)'); await sleep(300); await shot('system-admin-cards')
+  await js(`(() => { const h = [...document.querySelectorAll('h2')].find(e => e.textContent.trim() === 'Installation mode'); if (h) window.scrollTo(0, h.getBoundingClientRect().top + scrollY - 92) })()`)
+  await sleep(300); await shot('system-admin-cards')
 }
 
 if (want('labels')) {
