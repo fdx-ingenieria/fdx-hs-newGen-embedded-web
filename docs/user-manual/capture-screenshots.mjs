@@ -1,7 +1,8 @@
 // Retakes the manual screenshots (light theme) through the Chrome DevTools protocol.
 // 1. Serve the webapp with /api proxied to a device: vite on port 5299 (proxy '/api' -> http://192.168.10.1).
 // 2. Start a browser: chromium --headless=new --remote-debugging-port=9334 --user-data-dir=<dir>
-// 3. node capture-screenshots.mjs images [section1,section2]   sections: overview dark phone system labels rfid modbus alarms sensors installation logs
+// 3. node capture-screenshots.mjs images [section1,section2]   sections: overview dark phone system labels rfid modbus alarms sensors installation logs trends
+// The trends section loads the trend page straight from the device (HS=http://<ip>, default 192.168.10.1).
 // The device needs English labels, sensors and at least one alarm firing. The Installation step pauses measuring for a few seconds.
 import { writeFileSync } from 'node:fs'
 
@@ -9,6 +10,7 @@ const out = process.argv[2]
 const sections = process.argv[3] ? process.argv[3].split(',') : null
 const want = name => !sections || sections.includes(name)
 const BASE = 'http://localhost:5299/#'
+const HS = process.env.HS || 'http://192.168.10.1'
 const DESKTOP = { width: 1440, height: 900, deviceScaleFactor: 1.5, mobile: false }
 const PHONE = { width: 390, height: 844, deviceScaleFactor: 3, mobile: true }
 const sleep = ms => new Promise(r => setTimeout(r, ms))
@@ -139,6 +141,15 @@ if (want('logs')) {
 }
 
 // Phone last: once touch is emulated the tab keeps reporting a coarse pointer.
+if (want('trends')) {
+  // The trend page is its own app on the device; pick the first three places with data over 24 h.
+  await cmd('Page.navigate', { url: `${HS}/trend/` }); await sleep(5000)
+  await js(`localStorage.setItem('fdx-theme', 'light')`); await reload(6000)
+  await click('button', '24 h'); await sleep(2500)
+  await js(`(() => { [...document.querySelectorAll('[data-test^=spot-][aria-pressed=true]')].forEach(b => b.click()); [...document.querySelectorAll('[data-test^=spot-]:not(.border-dashed)')].slice(0, 3).forEach(b => b.click()) })()`)
+  await sleep(5000); await shot('trends-desktop')
+}
+
 if (want('phone')) {
   await waitClean()
   await viewport(PHONE)

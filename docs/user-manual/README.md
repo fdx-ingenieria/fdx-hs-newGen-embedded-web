@@ -28,7 +28,8 @@ User edition:
 | 7 | [components/alarms.md](components/alarms.md) | Configuration > Alarms |
 | 8 | [components/rfid-config.md](components/rfid-config.md) | Configuration > RFID Config |
 | 9 | [components/modbus.md](components/modbus.md) | Modbus |
-| 10 | [99-reference.md](99-reference.md) | Reference tables, limits, troubleshooting, glossary |
+| 10 | [components/trends.md](components/trends.md) | Trends page (temperature history) |
+| 11 | [99-reference.md](99-reference.md) | Reference tables, limits, troubleshooting, glossary |
 
 Service edition:
 
@@ -41,6 +42,7 @@ Service edition:
 | 5 | [admin/rfid-config.md](admin/rfid-config.md) | RFID Config: advanced settings |
 | 6 | [admin/installation.md](admin/installation.md) | Installation tool |
 | 7 | [admin/logs.md](admin/logs.md) | Logs console |
+| 8 | [admin/trends.md](admin/trends.md) | Trends: support bundle |
 
 ## Components
 
@@ -62,6 +64,10 @@ the service functions add.
 | RFID Config | `/configuration/readerConfig` | `components/rfid-config.md` | `admin/rfid-config.md` | `src/views/configuration/ReaderConfig.vue`, `src/components/reader/ReadPower.vue` |
 | Modbus | `/modbus` | `components/modbus.md` | | `src/views/Modbus.vue`, `src/components/modbus/SimpleTable.vue` |
 | Logs | `/admin/logs` | | `admin/logs.md` | `src/views/admin/LogsAdmin.vue`, `src/components/logs/*` |
+| Trends | `/trend/` | `components/trends.md` | `admin/trends.md` (support bundle) | In the `fdx-hs-trend` repo (`external/fdx-hs-trend`): `web/src/views/TrendsView.vue`, `web/src/components/**`, `web/src/domain/{range,picks,recorder}.ts` |
+
+Trends is the page of the trend recorder, a separate app with its own repo; its `CLAUDE.md` carries the
+same rule, so a visible change there updates `components/trends.md`, `admin/trends.md` and their `es/` files.
 
 A new view gets a row here, its manual file(s) and a line in the build order of each edition it
 appears in (and in `EDITIONS` of `build-pdf.py`).

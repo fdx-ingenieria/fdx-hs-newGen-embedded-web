@@ -37,7 +37,7 @@ The HS publishes its own Wi-Fi access point. The access point is off during norm
    `<serial>` is the serial number of the unit. Use the Wi-Fi password supplied by FDX.
 3. Open a browser and go to **`http://hs-<serial>.local`** (or **`http://192.168.10.1`**).
 
-The temperature history is in **Trends**: the chart button next to the theme button, or the side menu.
+The temperature history is in **Trends**: the chart button next to the theme button, or the side menu (see [Trends](components/trends.md)).
 
 ### Over Ethernet
 

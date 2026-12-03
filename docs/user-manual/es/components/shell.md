@@ -42,7 +42,7 @@ De izquierda a derecha:
 | **Configuration > Alarms** | [Alarms](alarms.md) |
 | **Configuration > RFID Config** | [RFID Config](rfid-config.md) |
 | **Modbus** | [Modbus](modbus.md) |
-| **Trends** | La página del historial de temperaturas, fuera de la aplicación web. Funciona sin sesión Wi-Fi. |
+| **Trends** | [Trends](trends.md), la página del historial de temperaturas, fuera de la aplicación web. Funciona sin sesión Wi-Fi. |
 
 En la parte inferior del menú se muestran las versiones del equipo. Indíquelas al contactar al
 soporte técnico:
