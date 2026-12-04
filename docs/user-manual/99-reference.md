@@ -12,7 +12,7 @@ Getting Started Guide (FDX-HS-UM-006).
 | **Excellent** | Read reliably. |
 | **Good** | Read reliably. |
 | **Regular** | Acceptable. Consider checking the position if it stays there. |
-| **Bad** | Few readings. The value may be unstable; check the position of the tag. |
+| **Bad** | Few readings. The value cannot be cross-checked and responds slowly; check the position of the tag. |
 | **Out of service** | Not read in the last window. It cannot trigger an alarm; an alarm it had triggered stays active as set in [System > Out-of-service sensors](components/system.md#out-of-service-sensors). It drops the System relay. |
 
 ## Signal level during discovery

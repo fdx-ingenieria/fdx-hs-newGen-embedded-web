@@ -12,7 +12,7 @@ la Guía de primeros pasos (FDX-HS-UM-006).
 | **Excellent** | Lectura fiable. |
 | **Good** | Lectura fiable. |
 | **Regular** | Aceptable. Considere revisar la posición si se mantiene en este nivel. |
-| **Bad** | Pocas lecturas. El valor puede ser inestable; revise la posición del tag. |
+| **Bad** | Pocas lecturas. El valor no puede validarse y responde lentamente; revise la posición del tag. |
 | **Out of service** | No se leyó en la última ventana. No puede disparar una alarma; una alarma que ya había disparado permanece activa según [System > Out-of-service sensors](components/system.md#out-of-service-sensors). Se desactiva el relé System. |
 
 ## Nivel de señal durante el descubrimiento {#signal-level-during-discovery}
