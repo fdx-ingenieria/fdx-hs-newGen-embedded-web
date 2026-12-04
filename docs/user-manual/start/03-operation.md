@@ -152,6 +152,8 @@ look back at what happened while nobody was connected. The page is described in 
 [Trends](../components/trends.md) chapter of the Web Application User Manual (FDX-HS-UM-004); what
 you need to know to start:
 
+![A night of three places: the alarm (red row) active the whole range with Relay 1 on, and a short out-of-service spell of one sensor (amber row)](../images/trends-chart.png)
+
 | Topic | What to know |
 |-------|--------------|
 | Opening it | **Trends** button next to the theme button, or **Trends** in the side menu. From a computer connected to the Ethernet port, the name of the unit (for example `http://fdx-hs-5000.local`) or `http://192.168.20.1` opens it directly, without a Wi-Fi session. |

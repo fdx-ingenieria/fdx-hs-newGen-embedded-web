@@ -37,6 +37,8 @@ minutos: todos los horarios registrados vienen del reloj del HS.
 1. **Rango**, arriba a la derecha: **1 h**, **3 h**, **6 h**, **24 h**, **7 d**, **30 d**, o
    **Custom** para ingresar una fecha y hora **From** y **To** y presionar **Apply**. Los rangos
    fijos siempre terminan en el momento actual y avanzan con el tiempo.
+
+   ![Rango personalizado: From y To](../../images/trends-custom.png)
 2. **Installation**: cada equipo se dibuja como un gabinete, con sus ubicaciones como filas y sus
    posiciones como columnas, según las etiquetas de [Labels](labels.md). Seleccione un lugar para
    agregarlo al gráfico y selecciónelo otra vez para quitarlo. Hasta **7** lugares a la vez; el
@@ -50,6 +52,8 @@ Para cada lugar elegido, el gráfico dibuja la temperatura promedio como una lí
 tenue que va del mínimo al máximo de cada punto. La línea se corta donde no hay nada registrado (el
 HS estaba apagado o no respondía). Pase el cursor sobre el gráfico para leer todos los lugares en
 ese momento, con las alarmas activas entonces.
+
+![Una noche de tres lugares con el punto de consigna actual: Relay 1 encendido y la alarma activa todo el rango, y un breve lapso fuera de servicio de AB26](../../images/trends-chart.png)
 
 | Control | Acción |
 |---------|--------|
@@ -79,6 +83,8 @@ activan y se liberan, sensores que pasan a fuera de servicio y vuelven, reinicio
 configuración y enfriamiento del lector. Cada fila muestra **Time**, **What** (con el color de su
 línea cuando el lugar está en el gráfico), **Event** y **Where**. La tabla muestra 50 filas a la vez;
 el botón de abajo (por ejemplo **Show 50 more of 120**) agrega las siguientes. **Download CSV** descarga todos los eventos del rango.
+
+![Eventos del rango, del más reciente al más antiguo](../../images/trends-events.png)
 
 > **NOTE:** Con un rango muy largo la página puede dibujar solo los primeros eventos, y lo avisa.
 > Elija un rango más corto, o use el CSV, que los tiene todos.

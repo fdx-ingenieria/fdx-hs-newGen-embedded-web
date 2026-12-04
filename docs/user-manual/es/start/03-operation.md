@@ -156,6 +156,8 @@ puede revisar lo ocurrido mientras nadie estaba conectado. La página se describ
 capítulo [Trends](../components/trends.md) del Manual de usuario de la aplicación web
 (FDX-HS-UM-004); lo que necesita saber para empezar:
 
+![Una noche de tres lugares: la alarma (fila roja) activa todo el rango con Relay 1 encendido, y un breve lapso fuera de servicio de un sensor (fila ámbar)](../../images/trends-chart.png)
+
 | Tema | Qué saber |
 |------|-----------|
 | Cómo abrirla | Botón **Trends** junto al botón de tema, o **Trends** en el menú lateral. Desde una computadora conectada al puerto Ethernet, el nombre del equipo (por ejemplo `http://fdx-hs-5000.local`) o `http://192.168.20.1` la abre directamente, sin sesión Wi-Fi. |

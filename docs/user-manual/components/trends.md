@@ -37,6 +37,9 @@ minutes: every recorded time comes from the HS clock.
 1. **Range**, at the top right: **1 h**, **3 h**, **6 h**, **24 h**, **7 d**, **30 d**, or **Custom**
    to enter a **From** and **To** date and time and press **Apply**. The fixed ranges always end now
    and move with time.
+
+   ![Custom range: From and To](../images/trends-custom.png)
+
 2. **Installation**: each equipment is drawn as a cabinet, with its locations as rows and its
    positions as columns, as labeled in [Labels](labels.md). Select a place to add it to the chart
    and select it again to remove it. Up to **7** places at a time; the counter shows how many are
@@ -49,6 +52,8 @@ minutes: every recorded time comes from the HS clock.
 For each picked place, the chart draws the average temperature as a line over a faint band from the
 minimum to the maximum of each point. The line breaks where nothing was recorded (the HS was off or
 not reachable). Hover the chart to read every place at that moment, with the alarms then active.
+
+![A night of three places with the current set point: Relay 1 on and the alarm active the whole range, and a short out-of-service spell of AB26](../images/trends-chart.png)
 
 | Control | Action |
 |---------|--------|
@@ -78,6 +83,8 @@ sensors going out of service and back, HS restarts, configuration changes and re
 row shows the **Time**, **What** (with the color of its line when the place is on the chart), the
 **Event** and **Where**. The table shows 50 rows at a time; the button under it (for example **Show 50 more of 120**) adds the next ones.
 **Download CSV** downloads every event of the range.
+
+![Events of the range, newest first](../images/trends-events.png)
 
 > **NOTE:** With a very long range the page may draw only the first events and says so. Choose a
 > shorter range, or use the CSV, which has them all.

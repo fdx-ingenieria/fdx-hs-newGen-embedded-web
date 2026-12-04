@@ -13,6 +13,8 @@ The **Support bundle** card at the bottom of the Trends page downloads one file 
 - the HS logs since its last start;
 - the HS configuration and versions.
 
+![Support bundle card](../images/trends-support.png)
+
 | Field | Description |
 |-------|-------------|
 | **Range** | **On screen** (the range of the chart) or **Everything recorded**, since the oldest stored point. |

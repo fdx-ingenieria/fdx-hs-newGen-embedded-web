@@ -14,6 +14,8 @@ con:
 - los logs del HS desde su último arranque;
 - la configuración y las versiones del HS.
 
+![Tarjeta Support bundle](../../images/trends-support.png)
+
 | Campo | Descripción |
 |-------|-------------|
 | **Range** | **On screen** (el rango del gráfico) o **Everything recorded**, desde el punto más antiguo guardado. |

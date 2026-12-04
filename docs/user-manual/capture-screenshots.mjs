@@ -2,7 +2,8 @@
 // 1. Serve the webapp with /api proxied to a device: vite on port 5299 (proxy '/api' -> http://192.168.10.1).
 // 2. Start a browser: chromium --headless=new --remote-debugging-port=9334 --user-data-dir=<dir>
 // 3. node capture-screenshots.mjs images [section1,section2]   sections: overview dark phone system labels rfid modbus alarms sensors installation logs trends
-// The trends section loads the trend page straight from the device (HS=http://<ip>, default 192.168.10.1).
+// The trends section loads the trend page straight from the device (HS=http://<ip>, default 192.168.10.1);
+// e.g. TREND_FROM=2026-12-03T16:06 TREND_TO=2026-12-04T09:55 TREND_TAGS=AB28,AB26,A42R node capture-screenshots.mjs images trends
 // The device needs English labels, sensors and at least one alarm firing. The Installation step pauses measuring for a few seconds.
 import { writeFileSync } from 'node:fs'
 
@@ -142,12 +143,33 @@ if (want('logs')) {
 
 // Phone last: once touch is emulated the tab keeps reporting a coarse pointer.
 if (want('trends')) {
-  // The trend page is its own app on the device; pick the first three places with data over 24 h.
-  await cmd('Page.navigate', { url: `${HS}/trend/` }); await sleep(5000)
+  // The trend page is its own app on the device. TREND_FROM/TREND_TO ('YYYY-MM-DDTHH:MM', local time) pick a
+  // custom range with good data; TREND_TAGS the places to chart (default: the first three with data).
+  const from = process.env.TREND_FROM, to = process.env.TREND_TO
+  const tags = (process.env.TREND_TAGS || '').split(',').filter(Boolean)
+  const tscroll = sel => js(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (e) window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 84) })()`)
+  const setInput = (sel, value) => js(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); e.value = ${JSON.stringify(value)}; e.dispatchEvent(new Event('input', { bubbles: true })) })()`)
+  await cmd('Page.navigate', { url: `${HS}/trend/` }); await sleep(4000)
   await js(`localStorage.setItem('fdx-theme', 'light')`); await reload(6000)
-  await click('button', '24 h'); await sleep(2500)
-  await js(`(() => { [...document.querySelectorAll('[data-test^=spot-][aria-pressed=true]')].forEach(b => b.click()); [...document.querySelectorAll('[data-test^=spot-]:not(.border-dashed)')].slice(0, 3).forEach(b => b.click()) })()`)
-  await sleep(5000); await shot('trends-desktop')
+  if (from && to) {
+    await js(`document.querySelector('[data-test=custom]').click()`); await sleep(600)
+    await setInput('[data-test=from]', from); await setInput('[data-test=to]', to); await sleep(400)
+    await shot('trends-custom')
+    await js(`document.querySelector('[data-test=custom-form]').requestSubmit()`); await sleep(3000)
+  } else {
+    await click('button', '24 h'); await sleep(2500)
+  }
+  const pick = tags.length
+    ? `[...document.querySelectorAll('[data-test^=spot-]')].filter(b => ${JSON.stringify(tags)}.includes(b.textContent.trim()))`
+    : `[...document.querySelectorAll('[data-test^=spot-]:not(.border-dashed)')].slice(0, 3)`
+  await js(`(() => { [...document.querySelectorAll('[data-test^=spot-][aria-pressed=true]')].forEach(b => b.click()); ${pick}.forEach(b => b.click()) })()`)
+  await sleep(5000)
+  await js('window.scrollTo(0, 0)'); await sleep(300); await shot('trends-desktop')
+  await js(`(() => { const c = document.querySelector('[data-test=setpoints]'); if (c && !c.checked && !c.disabled) c.click() })()`); await sleep(1500)
+  await tscroll('article[aria-label=Temperatures]'); await sleep(500); await shot('trends-chart')
+  await tscroll('article[aria-label=Events]'); await sleep(400); await shot('trends-events')
+  await tscroll('article[aria-label="Support bundle"]'); await sleep(400); await shot('trends-support')
+  await js(`(() => { const c = document.querySelector('[data-test=setpoints]'); if (c && c.checked) c.click() })()`)
 }
 
 if (want('phone')) {
